@@ -25,7 +25,7 @@ class Frame : public QOpenGLWidget {
   class CameraState : public CameraControllerSlots {
   public:
     CameraState() : m_camera() {}
-    void onNewCamera(Camera const &camera);
+    void onNewCamera(Camera const &camera) override;
 
     Camera const &getCamera() const { return m_camera; };
 

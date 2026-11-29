@@ -9,7 +9,7 @@
 namespace csVisOpenGL {
 
 Renderer::Renderer(ShaderFactory::ShaderNames shaderName)
-    : m_shaderName(shaderName), m_shader(nullptr), m_vao(std::make_unique<Vao>()) {}
+    : m_shader(nullptr), m_vao(std::make_unique<Vao>()), m_shaderName(shaderName) {}
 
 Renderer::~Renderer() {}
 

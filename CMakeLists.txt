@@ -4,7 +4,7 @@ cmake_minimum_required(VERSION 3.31)
 include(csCMakeSetup)
 cs_macos_deployment_target(14.4)
 
-project(csVisOpenGLSol VERSION 0.1.1 LANGUAGES CXX)
+project(csVisOpenGLSol VERSION 0.1.2 LANGUAGES CXX)
 
 # add the csCMake system
 include(csCMake)
@@ -12,6 +12,8 @@ include(csCMake)
 cs_initialize_project(
   NAMESPACE csVisOpenGL
   CXX_STANDARD 17
+  # standard checks (the likely bugs as errors), strict when the library is revised
+  DEFAULT_COMPILE_PROFILES cscmake_checks_standard
   # the default configurations supported by this project
   DEFAULT_CONFIG Debug Release
   DEFAULT_CONFIG_MAPPED RelWithDebInfo

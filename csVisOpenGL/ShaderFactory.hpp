@@ -30,8 +30,8 @@ private:
     QString vertexProgramName;
     QString fragmentProgramName;
 
-    ShaderProgramNames(const QString &vertexProgramName, const QString &fragmentProgramName)
-        : vertexProgramName(vertexProgramName), fragmentProgramName(fragmentProgramName) {}
+    ShaderProgramNames(const QString &vertexProgram, const QString &fragmentProgram)
+        : vertexProgramName(vertexProgram), fragmentProgramName(fragmentProgram) {}
     ShaderProgramNames() {}
   };
 

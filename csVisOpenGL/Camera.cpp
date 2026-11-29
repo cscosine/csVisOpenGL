@@ -9,8 +9,8 @@ const float Camera::zNearDefault = 0.01f;
 const float Camera::zFarDefault = 1000.0f;
 
 Camera::Camera()
-    : m_fov(45.0f), m_zNear(zNearDefault), m_zFar(zFarDefault), m_viewSize(Eigen::Vector2f::Constant(100)),
-      m_pose(Eigen::Isometry3f::Identity()), m_scale(1.0f) {
+    : m_pose(Eigen::Isometry3f::Identity()), m_scale(1.0f), m_fov(45.0f), m_zNear(zNearDefault), m_zFar(zFarDefault),
+      m_viewSize(Eigen::Vector2f::Constant(100)) {
   updateProjectionMatrix();
   updateViewMatrix();
 }
