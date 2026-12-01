@@ -36,8 +36,8 @@ public:
   int getLightCount() const { return int(m_lights.size()); }
   Light &getLight(int i) {
     assert(i >= 0);
-    assert(i < m_lights.size());
-    return *m_lights[i];
+    assert(i < getLightCount());
+    return *m_lights[static_cast<std::size_t>(i)];
   }
   void updateLight(int i);
 

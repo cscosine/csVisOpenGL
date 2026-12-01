@@ -16,6 +16,10 @@ public:
   Renderer(ShaderFactory::ShaderNames shaderName);
   virtual ~Renderer();
 
+  // owns its shader program and VAO: not copyable
+  Renderer(Renderer const &) = delete;
+  Renderer &operator=(Renderer const &) = delete;
+
   void initialize(ShaderFactory &shaderFactory, std::shared_ptr<QOpenGLExtraFunctions> const &glExtraFunctions);
 
   void draw(const Camera &camera);

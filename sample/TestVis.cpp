@@ -87,7 +87,7 @@ void TestcsVisOpenGL::initialize(csVisOpenGL::ShaderFactory &shaderFactory,
   uniformMeshRenderer.initialize(shaderFactory, glExtraFunctions);
   {
     Eigen::Matrix3Xf triangles(3, 6);
-    double d = 0.5;
+    float const d = 0.5F;
     triangles.col(0) = Eigen::Vector3f(-d, -d, 0);
     triangles.col(1) = Eigen::Vector3f(+d, -d, 0);
     triangles.col(2) = Eigen::Vector3f(+d, +d, 0);
@@ -105,8 +105,8 @@ void TestcsVisOpenGL::initialize(csVisOpenGL::ShaderFactory &shaderFactory,
   {
     Eigen::Matrix3Xf triangles(3, 6);
     Eigen::Matrix3Xf colors(3, 6);
-    double d = 0.5;
-    double z = 1;
+    float const d = 0.5F;
+    float const z = 1.0F;
     triangles.col(0) = Eigen::Vector3f(-d, -d, z);
     triangles.col(1) = Eigen::Vector3f(+d, -d, z);
     triangles.col(2) = Eigen::Vector3f(+d, +d, z);
@@ -129,8 +129,8 @@ void TestcsVisOpenGL::initialize(csVisOpenGL::ShaderFactory &shaderFactory,
   {
     Eigen::Matrix3Xf triangles(3, 6);
     Eigen::Matrix3Xf normals(3, 6);
-    double d = 0.5;
-    double z = 2;
+    float const d = 0.5F;
+    float const z = 2.0F;
     triangles.col(0) = Eigen::Vector3f(-d, -d, z);
     triangles.col(1) = Eigen::Vector3f(+d, -d, z);
     triangles.col(2) = Eigen::Vector3f(+d, +d, z);
@@ -161,8 +161,8 @@ void TestcsVisOpenGL::initialize(csVisOpenGL::ShaderFactory &shaderFactory,
     Eigen::Matrix3Xf triangles(3, 6);
     Eigen::Matrix3Xf normals(3, 6);
     Eigen::Matrix3Xf colors(3, 6);
-    double d = 0.5;
-    double z = -2;
+    float const d = 0.5F;
+    float const z = -2.0F;
     triangles.col(0) = Eigen::Vector3f(-d, -d, z);
     triangles.col(1) = Eigen::Vector3f(+d, -d, z);
     triangles.col(2) = Eigen::Vector3f(+d, +d, z);
@@ -286,8 +286,9 @@ void TestcsVisOpenGL::paintQt(const csVisOpenGL::Camera &camera, QPainter &paint
 
   painter.setPen(QPen(QBrush(Qt::yellow), 2));
   painter.setBrush(QBrush(QColor::fromRgbF(1, 1, 1, 0.5f)));
-  painter.drawEllipse(QPoint(origin2d.x(), origin2d.y()), 5, 5);
+  painter.drawEllipse(QPoint(static_cast<int>(origin2d.x()), static_cast<int>(origin2d.y())), 5, 5);
 
   painter.setPen(Qt::white);
-  painter.drawText(QPoint(origin2d.x() + 10, origin2d.y() + 4), "This is the origin");
+  painter.drawText(QPoint(static_cast<int>(origin2d.x()) + 10, static_cast<int>(origin2d.y()) + 4),
+                   "This is the origin");
 }

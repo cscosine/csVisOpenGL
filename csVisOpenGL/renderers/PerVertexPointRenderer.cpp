@@ -14,7 +14,7 @@ PerVertexPointRenderer::~PerVertexPointRenderer() {}
 
 void PerVertexPointRenderer::initializeConcrete() { setUniformColor(Eigen::Vector4f::Ones().eval()); }
 
-void PerVertexPointRenderer::drawConcrete(const Camera &camera, const Eigen::Matrix4f &m) {
+void PerVertexPointRenderer::drawConcrete(const Camera & /*camera*/, const Eigen::Matrix4f & /*m*/) {
   glPointSize(m_pointSize);
 
   getShader().bind();
@@ -46,7 +46,8 @@ void PerVertexPointRenderer::setUniformColor(const Eigen::Vector3f &color) {
 }
 
 void PerVertexPointRenderer::setColors(const Eigen::Matrix4Xf &colors) {
-  getVao().uploadVertexColors(getShader().getVertexLocations().color, colors.data(), colors.cols());
+  getVao().uploadVertexColors(static_cast<GLuint>(getShader().getVertexLocations().color), colors.data(),
+                              static_cast<int>(colors.cols()));
 }
 
 void PerVertexPointRenderer::setColors(const Eigen::Matrix3Xf &colors) {
@@ -57,7 +58,8 @@ void PerVertexPointRenderer::setColors(const Eigen::Matrix3Xf &colors) {
 
 void PerVertexPointRenderer::setPoints(const Eigen::Matrix3Xf &positions, const Eigen::Matrix4Xf &colors) {
   assert(positions.cols() == colors.cols());
-  getVao().uploadPositions(getShader().getVertexLocations().position, positions.data(), positions.cols());
+  getVao().uploadPositions(static_cast<GLuint>(getShader().getVertexLocations().position), positions.data(),
+                           static_cast<int>(positions.cols()));
   setColors(colors);
 }
 

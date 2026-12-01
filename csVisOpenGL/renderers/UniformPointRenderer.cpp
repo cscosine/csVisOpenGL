@@ -13,7 +13,7 @@ UniformPointRenderer::~UniformPointRenderer() {}
 
 void UniformPointRenderer::initializeConcrete() { setUniformColor(Eigen::Vector4f::Ones().eval()); }
 
-void UniformPointRenderer::drawConcrete(const Camera &camera, const Eigen::Matrix4f &m) {
+void UniformPointRenderer::drawConcrete(const Camera & /*camera*/, const Eigen::Matrix4f & /*m*/) {
   glPointSize(m_pointSize);
 
   getShader().bind();
@@ -45,7 +45,8 @@ void UniformPointRenderer::setUniformColor(const Eigen::Vector3f &color) {
 }
 
 void UniformPointRenderer::setPoints(const Eigen::Matrix3Xf &positions) {
-  getVao().uploadPositions(getShader().getVertexLocations().position, positions.data(), positions.cols());
+  getVao().uploadPositions(static_cast<GLuint>(getShader().getVertexLocations().position), positions.data(),
+                           static_cast<int>(positions.cols()));
 }
 
 } // namespace csVisOpenGL

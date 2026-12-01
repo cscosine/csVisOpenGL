@@ -17,7 +17,7 @@ void BackgroundSolidRenderer::setColor(const Eigen::Vector3f &color) { this->m_c
 
 void BackgroundSolidRenderer::initializeConcrete() {}
 
-void BackgroundSolidRenderer::drawConcrete(const Camera &camera, const Eigen::Matrix4f &m) {
+void BackgroundSolidRenderer::drawConcrete(const Camera & /*camera*/, const Eigen::Matrix4f & /*m*/) {
   glClearColor(m_color.x(), m_color.y(), m_color.z(), m_color.w());
   glClear(GL_COLOR_BUFFER_BIT);
 }

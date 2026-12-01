@@ -36,11 +36,11 @@ void PainterGrid::setGrid(const Eigen::Isometry3f &pose, const Eigen::Vector2f &
   Eigen::Matrix3Xf secondaryLines = Eigen::Matrix3Xf::Zero(3, xSteps * 2 + ySteps * 2);
   Eigen::Matrix3Xf primaryLines = Eigen::Matrix3Xf::Zero(3, 12);
 
-  float dX = size(0) / (xSteps + 1);
+  float dX = size(0) / static_cast<float>(xSteps + 1);
   float maxX = size(0) / 2;
   float minX = -maxX;
   float centerX = minX + (maxX - minX) / 2;
-  float dY = size(1) / (ySteps + 1);
+  float dY = size(1) / static_cast<float>(ySteps + 1);
   float maxY = size(1) / 2;
   float minY = -maxY;
   float centerY = minY + (maxY - minY) / 2;
@@ -64,12 +64,12 @@ void PainterGrid::setGrid(const Eigen::Isometry3f &pose, const Eigen::Vector2f &
   // Create secondary lines
   int idx = 0;
   for (int i = 0; i < xSteps; i++) {
-    secondaryLines.col(idx++) = Eigen::Vector3f(minX + (i + 1) * dX, minY, 0);
-    secondaryLines.col(idx++) = Eigen::Vector3f(minX + (i + 1) * dX, maxY, 0);
+    secondaryLines.col(idx++) = Eigen::Vector3f(minX + static_cast<float>(i + 1) * dX, minY, 0);
+    secondaryLines.col(idx++) = Eigen::Vector3f(minX + static_cast<float>(i + 1) * dX, maxY, 0);
   }
   for (int i = 0; i < ySteps; i++) {
-    secondaryLines.col(idx++) = Eigen::Vector3f(minX, minY + (i + 1) * dY, 0);
-    secondaryLines.col(idx++) = Eigen::Vector3f(maxX, minY + (i + 1) * dY, 0);
+    secondaryLines.col(idx++) = Eigen::Vector3f(minX, minY + static_cast<float>(i + 1) * dY, 0);
+    secondaryLines.col(idx++) = Eigen::Vector3f(maxX, minY + static_cast<float>(i + 1) * dY, 0);
   }
   m_secondaryRenderer->setLines(pose * secondaryLines);
 }

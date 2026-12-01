@@ -50,10 +50,11 @@ void BackgroundRenderer::initializeConcrete() {
   bkgPoints(10) = 1.0;
   bkgPoints(11) = 0.0f;
 
-  getVao().uploadPositions(getShader().getVertexLocations().position, bkgPoints.data(), bkgPoints.cols());
+  getVao().uploadPositions(static_cast<GLuint>(getShader().getVertexLocations().position), bkgPoints.data(),
+                           static_cast<int>(bkgPoints.cols()));
 }
 
-void BackgroundRenderer::drawConcrete(const Camera &camera, const Eigen::Matrix4f &m) {
+void BackgroundRenderer::drawConcrete(const Camera &camera, const Eigen::Matrix4f & /*m*/) {
 
   Eigen::Matrix4f P = camera.getProjection();
   P(2, 3) = 0;

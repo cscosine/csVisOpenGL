@@ -8,7 +8,7 @@
 
 namespace csVisOpenGL {
 
-SingleTextureRenderer::SingleTextureRenderer() : Renderer(ShaderFactory::ShaderNames::Texture), m_texid(-1) {}
+SingleTextureRenderer::SingleTextureRenderer() : Renderer(ShaderFactory::ShaderNames::Texture), m_texid(noTexture) {}
 
 void SingleTextureRenderer::initializeConcrete() { setUniformColor(Eigen::Vector4f::Ones().eval()); }
 
@@ -28,8 +28,8 @@ void SingleTextureRenderer::setUniformColor(const Eigen::Vector3f &color) {
   getShader().release();
 }
 
-void SingleTextureRenderer::drawConcrete(const Camera &camera, const Eigen::Matrix4f &m) {
-  if (m_texid >= 0) {
+void SingleTextureRenderer::drawConcrete(const Camera & /*camera*/, const Eigen::Matrix4f & /*m*/) {
+  if (m_texid != noTexture) {
 
     getShader().bind();
 
@@ -51,11 +51,13 @@ void SingleTextureRenderer::drawConcrete(const Camera &camera, const Eigen::Matr
 
 void SingleTextureRenderer::setTexture(GLuint texid, const Matrix3x4f &vertex, const Matrix2x4f &texCoord,
                                        TextureInterpolation ti) {
-  getVao().uploadPositions(getShader().getVertexLocations().position, vertex.data(), vertex.cols());
-  getVao().uploadTexCoords0(getShader().getVertexLocations().texCoord0, texCoord.data(), texCoord.cols());
+  getVao().uploadPositions(static_cast<GLuint>(getShader().getVertexLocations().position), vertex.data(),
+                           static_cast<int>(vertex.cols()));
+  getVao().uploadTexCoords0(static_cast<GLuint>(getShader().getVertexLocations().texCoord0), texCoord.data(),
+                            static_cast<int>(texCoord.cols()));
   this->m_texid = texid;
 
-  GLuint mode = GL_LINEAR;
+  GLint mode = GL_LINEAR;
 
   if (ti == TextureInterpolation::Linear) {
     mode = GL_LINEAR;

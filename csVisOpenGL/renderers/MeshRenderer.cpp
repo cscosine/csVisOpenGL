@@ -10,7 +10,8 @@ namespace csVisOpenGL {
 
 MeshRenderer::Light::Light()
     : enabled(false), position(Eigen::Vector3f::Zero()), dir(Eigen::Vector3f::UnitX()), color(Eigen::Vector3f::Ones()),
-      spot(false), specularEnabled(true), attenuation(0), ambientCoefficient(0.2f), coneAngle(float(M_PI / 4.0f)) {}
+      spot(false), specularEnabled(true), attenuation(0), ambientCoefficient(0.2f),
+      coneAngle(static_cast<float>(M_PI / 4.0)) {}
 
 MeshRenderer::MeshRenderer() : Renderer(ShaderFactory::ShaderNames::Mesh), m_cull(false) {}
 
@@ -33,7 +34,7 @@ void MeshRenderer::initializeConcrete() {
   updateLight(0);
 }
 
-void MeshRenderer::drawConcrete(const Camera &camera, const Eigen::Matrix4f &m) {
+void MeshRenderer::drawConcrete(const Camera &camera, const Eigen::Matrix4f & /*m*/) {
   if (m_cull)
     glEnable(GL_CULL_FACE);
   else
@@ -77,33 +78,34 @@ void MeshRenderer::setMaterialSpecularIntensity(float specular) {
 }
 
 void MeshRenderer::updateLight(int i) {
-  if (i < 0 || i >= m_lights.size())
+  if (i < 0 || i >= getLightCount())
     return;
+  auto const &light = *m_lights[static_cast<std::size_t>(i)];
 
   QString lightBaseLocation = QString("lights[%1].").arg(i);
   getShader().bind();
-  getShader().getProgram().setUniformValue((lightBaseLocation + "enabled").toStdString().c_str(), m_lights[i]->enabled);
-  getShader().getProgram().setUniformValue((lightBaseLocation + "position").toStdString().c_str(),
-                                           m_lights[i]->position.x(), m_lights[i]->position.y(),
-                                           m_lights[i]->position.z());
-  getShader().getProgram().setUniformValue((lightBaseLocation + "dir").toStdString().c_str(), m_lights[i]->dir.x(),
-                                           m_lights[i]->dir.y(), m_lights[i]->dir.z());
-  getShader().getProgram().setUniformValue((lightBaseLocation + "color").toStdString().c_str(), m_lights[i]->color.x(),
-                                           m_lights[i]->color.y(), m_lights[i]->color.z());
-  getShader().getProgram().setUniformValue((lightBaseLocation + "spot").toStdString().c_str(), m_lights[i]->spot);
+  getShader().getProgram().setUniformValue((lightBaseLocation + "enabled").toStdString().c_str(), light.enabled);
+  getShader().getProgram().setUniformValue((lightBaseLocation + "position").toStdString().c_str(), light.position.x(),
+                                           light.position.y(), light.position.z());
+  getShader().getProgram().setUniformValue((lightBaseLocation + "dir").toStdString().c_str(), light.dir.x(),
+                                           light.dir.y(), light.dir.z());
+  getShader().getProgram().setUniformValue((lightBaseLocation + "color").toStdString().c_str(), light.color.x(),
+                                           light.color.y(), light.color.z());
+  getShader().getProgram().setUniformValue((lightBaseLocation + "spot").toStdString().c_str(), light.spot);
   getShader().getProgram().setUniformValue((lightBaseLocation + "specularEnabled").toStdString().c_str(),
-                                           m_lights[i]->specularEnabled);
+                                           light.specularEnabled);
   getShader().getProgram().setUniformValue((lightBaseLocation + "attenuation").toStdString().c_str(),
-                                           m_lights[i]->attenuation);
+                                           light.attenuation);
   getShader().getProgram().setUniformValue((lightBaseLocation + "ambientCoefficient").toStdString().c_str(),
-                                           m_lights[i]->ambientCoefficient);
-  getShader().getProgram().setUniformValue((lightBaseLocation + "coneAngle").toStdString().c_str(),
-                                           m_lights[i]->coneAngle);
+                                           light.ambientCoefficient);
+  getShader().getProgram().setUniformValue((lightBaseLocation + "coneAngle").toStdString().c_str(), light.coneAngle);
   getShader().release();
 }
 
 void MeshRenderer::setTriangles(const Eigen::Matrix3Xf &positions, const Eigen::Matrix3Xf &normals) {
-  getVao().uploadPositions(getShader().getVertexLocations().position, positions.data(), positions.cols());
-  getVao().uploadNormals(getShader().getVertexLocations().normal, normals.data(), normals.cols());
+  getVao().uploadPositions(static_cast<GLuint>(getShader().getVertexLocations().position), positions.data(),
+                           static_cast<int>(positions.cols()));
+  getVao().uploadNormals(static_cast<GLuint>(getShader().getVertexLocations().normal), normals.data(),
+                         static_cast<int>(normals.cols()));
 }
 } // namespace csVisOpenGL

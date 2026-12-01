@@ -19,12 +19,15 @@ public:
   void setUniformColor(const Eigen::Vector3f &color);
 
   void setTexture(GLuint texid, const Matrix3x4f &vertex, const Matrix2x4f &texCoord, TextureInterpolation ti);
-  void resetTexture() { m_texid = -1; }
+  void resetTexture() { m_texid = noTexture; }
   GLuint textureId() const { return m_texid; }
 
 private:
   virtual void initializeConcrete() override;
   virtual void drawConcrete(const Camera &camera, const Eigen::Matrix4f &m) override;
+
+  // m_texid when no texture is set
+  static constexpr GLuint noTexture = static_cast<GLuint>(-1);
 
   GLuint m_texid;
 };

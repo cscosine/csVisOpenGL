@@ -23,7 +23,7 @@ public:
   void resize(const int n);
   void apply();
 
-  const int size() const;
+  int size() const;
 
   static Eigen::Matrix3Xf createBoxTriangles(const double width, const double length, const double height);
 

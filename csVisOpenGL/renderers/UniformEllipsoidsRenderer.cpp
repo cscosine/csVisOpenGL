@@ -1,7 +1,7 @@
 #include <cassert>
 #include <csVisOpenGL/renderers/UniformEllipsoidsRenderer.hpp>
 
-#include <math.h>
+#include <cmath>
 
 #include <csVisOpenGL/Camera.hpp>
 #include <csVisOpenGL/Shader.hpp>
@@ -15,16 +15,18 @@ UniformEllipsoidsRenderer3D::UniformEllipsoidsRenderer3D()
   float radius = 1;
   int rings = 32;
   int sectors = 32;
-  float const R = 1. / (float)(rings - 1);
-  float const S = 1. / (float)(sectors - 1);
+  float const R = 1.0F / static_cast<float>(rings - 1);
+  float const S = 1.0F / static_cast<float>(sectors - 1);
   Eigen::Matrix3Xf points;
   points.resize(Eigen::NoChange, rings * sectors);
   int pos = 0;
   for (int r = 0; r < rings; r++) {
     for (int s = 0; s < sectors; s++) {
-      float const y = sin(-M_PI_2 + M_PI * r * R);
-      float const x = cos(2 * M_PI * s * S) * sin(M_PI * r * R);
-      float const z = sin(2 * M_PI * s * S) * sin(M_PI * r * R);
+      float const y = static_cast<float>(std::sin(-M_PI_2 + M_PI * r * static_cast<double>(R)));
+      float const x = static_cast<float>(std::cos(2 * M_PI * s * static_cast<double>(S)) *
+                                         std::sin(M_PI * r * static_cast<double>(R)));
+      float const z = static_cast<float>(std::sin(2 * M_PI * s * static_cast<double>(S)) *
+                                         std::sin(M_PI * r * static_cast<double>(R)));
 
       points.col(pos++) = Eigen::Vector3f(x * radius, y * radius, z * radius);
     }
@@ -47,7 +49,7 @@ UniformEllipsoidsRenderer3D::~UniformEllipsoidsRenderer3D() {}
 
 void UniformEllipsoidsRenderer3D::initializeConcrete() { setUniformColor(Eigen::Vector4f::Ones().eval()); }
 
-void UniformEllipsoidsRenderer3D::drawConcrete(const Camera &camera, const Eigen::Matrix4f &m) {
+void UniformEllipsoidsRenderer3D::drawConcrete(const Camera & /*camera*/, const Eigen::Matrix4f & /*m*/) {
   glLineWidth(m_lineWidth);
 
   getShader().bind();
@@ -81,12 +83,12 @@ void UniformEllipsoidsRenderer3D::setCovariances(const Eigen::Isometry3f &poses,
 void UniformEllipsoidsRenderer3D::setCovariances(const std::vector<Eigen::Isometry3f> &poses,
                                                  const std::vector<Eigen::Matrix3d> &covariances, float nSigma) {
 
-  Eigen::Matrix3Xf lines(3, poses.size() * m_spherePoints.cols());
-  for (int i = 0; i < poses.size(); i++) {
+  Eigen::Matrix3Xf lines(3, static_cast<Eigen::Index>(poses.size()) * m_spherePoints.cols());
+  for (std::size_t i = 0; i < poses.size(); i++) {
     Eigen::Matrix3d eigenVectors = Eigen::Matrix3d::Zero();
     Eigen::Vector3d eigenValues = Eigen::Vector3d::Zero();
 
-    if (covariances[i].determinant() != 0) {
+    if (std::abs(covariances[i].determinant()) > 0.0) {
       Eigen::JacobiSVD<Eigen::Matrix3d> svd(covariances[i], Eigen::ComputeFullU);
       eigenVectors = svd.matrixU();
       eigenValues = svd.singularValues().cwiseSqrt();
@@ -94,13 +96,14 @@ void UniformEllipsoidsRenderer3D::setCovariances(const std::vector<Eigen::Isomet
 
     Eigen::Matrix3d covR = eigenVectors;
 
-    Eigen::Matrix3d scale = nSigma * eigenValues.asDiagonal();
+    Eigen::Matrix3d scale = static_cast<double>(nSigma) * eigenValues.asDiagonal();
 
-    lines.block(0, i * m_spherePoints.cols(), 3, m_spherePoints.cols()) =
+    lines.block(0, static_cast<Eigen::Index>(i) * m_spherePoints.cols(), 3, m_spherePoints.cols()) =
         poses[i].cast<float>() * (covR.cast<float>() * scale.cast<float>() * m_spherePoints);
   }
 
-  getVao().uploadPositions(getShader().getVertexLocations().position, lines.data(), lines.cols());
+  getVao().uploadPositions(static_cast<GLuint>(getShader().getVertexLocations().position), lines.data(),
+                           static_cast<int>(lines.cols()));
 }
 
 //---------------------------------------------------------------------------------------------------------
@@ -109,14 +112,14 @@ UniformEllipsoidsRenderer2D::UniformEllipsoidsRenderer2D()
     : Renderer(ShaderFactory::ShaderNames::DiffuseUniform), m_lineWidth(1) {
   // create sphere points
   int sectors = 32;
-  float const S = 1. / (float)(sectors - 1);
+  float const S = 1.0F / static_cast<float>(sectors - 1);
   Eigen::Matrix3Xf points;
   m_circlePoints.resize(Eigen::NoChange, 2 * sectors);
   int pos = 0;
   m_circlePoints.col(pos++) = Eigen::Vector3f(1, 0.0, 0.0);
   for (int s = 1; s < sectors; s++) {
-    float const x = cos(2 * M_PI * s * S);
-    float const y = sin(2 * M_PI * s * S);
+    float const x = static_cast<float>(std::cos(2 * M_PI * s * static_cast<double>(S)));
+    float const y = static_cast<float>(std::sin(2 * M_PI * s * static_cast<double>(S)));
 
     m_circlePoints.col(pos++) = Eigen::Vector3f(x, y, 0.0);
     m_circlePoints.col(pos++) = Eigen::Vector3f(x, y, 0.0);
@@ -129,7 +132,7 @@ UniformEllipsoidsRenderer2D::~UniformEllipsoidsRenderer2D() {}
 
 void UniformEllipsoidsRenderer2D::initializeConcrete() { setUniformColor(Eigen::Vector4f::Ones().eval()); }
 
-void UniformEllipsoidsRenderer2D::drawConcrete(const Camera &camera, const Eigen::Matrix4f &m) {
+void UniformEllipsoidsRenderer2D::drawConcrete(const Camera & /*camera*/, const Eigen::Matrix4f & /*m*/) {
   glLineWidth(m_lineWidth);
 
   getShader().bind();
@@ -163,12 +166,12 @@ void UniformEllipsoidsRenderer2D::setCovariances(const Eigen::Isometry3f &poses,
 void UniformEllipsoidsRenderer2D::setCovariances(const std::vector<Eigen::Isometry3f> &poses,
                                                  const std::vector<Eigen::Matrix2d> &covariances, float nSigma) {
 
-  Eigen::Matrix3Xf lines(3, poses.size() * m_circlePoints.cols());
-  for (int i = 0; i < poses.size(); i++) {
+  Eigen::Matrix3Xf lines(3, static_cast<Eigen::Index>(poses.size()) * m_circlePoints.cols());
+  for (std::size_t i = 0; i < poses.size(); i++) {
     Eigen::Matrix2d eigenVectors = Eigen::Matrix2d::Zero();
     Eigen::Vector2d eigenValues = Eigen::Vector2d::Zero();
 
-    if (covariances[i].determinant() != 0) {
+    if (std::abs(covariances[i].determinant()) > 0.0) {
       Eigen::JacobiSVD<Eigen::Matrix2d> svd(covariances[i], Eigen::ComputeFullU);
       eigenVectors = svd.matrixU();
       eigenValues = svd.singularValues().cwiseSqrt();
@@ -178,13 +181,14 @@ void UniformEllipsoidsRenderer2D::setCovariances(const std::vector<Eigen::Isomet
     covR.topLeftCorner<2, 2>() = eigenVectors;
 
     Eigen::Matrix3d scale = Eigen::Matrix3d::Identity();
-    scale.topLeftCorner<2, 2>() = nSigma * eigenValues.asDiagonal();
+    scale.topLeftCorner<2, 2>() = static_cast<double>(nSigma) * eigenValues.asDiagonal();
 
-    lines.block(0, i * m_circlePoints.cols(), 3, m_circlePoints.cols()) =
+    lines.block(0, static_cast<Eigen::Index>(i) * m_circlePoints.cols(), 3, m_circlePoints.cols()) =
         poses[i].cast<float>() * (covR.cast<float>() * scale.cast<float>() * m_circlePoints);
   }
 
-  getVao().uploadPositions(getShader().getVertexLocations().position, lines.data(), lines.cols());
+  getVao().uploadPositions(static_cast<GLuint>(getShader().getVertexLocations().position), lines.data(),
+                           static_cast<int>(lines.cols()));
 }
 
 } // namespace csVisOpenGL

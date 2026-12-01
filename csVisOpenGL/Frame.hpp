@@ -27,14 +27,14 @@ class Frame : public QOpenGLWidget {
     CameraState() : m_camera() {}
     void onNewCamera(Camera const &camera) override;
 
-    Camera const &getCamera() const { return m_camera; };
+    Camera const &getCamera() const { return m_camera; }
 
   private:
     Camera m_camera;
   };
 
 public:
-  Frame(QWidget *parent = 0);
+  Frame(QWidget *parent = nullptr);
   virtual ~Frame();
   // ------------- Visualizers
   void addVisualizer(std::shared_ptr<VisualizerInterface> const &visualizer);
@@ -42,7 +42,7 @@ public:
   void connectSlotsInterface(FrameSlotsInterface const &frameSlots) const;
   void connectCameraControllerSignals(CameraControllerSignals const &cameraSignals) const;
 
-  Camera const &getCamera() const { return m_cameraState.getCamera(); };
+  Camera const &getCamera() const { return m_cameraState.getCamera(); }
 
   FrameSignals const &getFrameSignals() const { return m_frameSignals; }
 

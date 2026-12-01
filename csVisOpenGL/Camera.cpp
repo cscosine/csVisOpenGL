@@ -85,9 +85,9 @@ void Camera::updateProjectionMatrix() {
     float const tz = -(m_zFar + m_zNear) / (m_zFar - m_zNear);
 
     m_projection.setZero();
-    m_projection(0, 0) = 1.0 / right;
-    m_projection(1, 1) = 1.0 / top;
-    m_projection(2, 2) = -2.0 / (m_zFar - m_zNear);
+    m_projection(0, 0) = 1.0F / right;
+    m_projection(1, 1) = 1.0F / top;
+    m_projection(2, 2) = -2.0F / (m_zFar - m_zNear);
 
     m_projection(2, 3) = tz;
     m_projection(3, 3) = 1;

@@ -28,23 +28,23 @@ Eigen::Matrix3Xf PainterBox::createBoxTriangles(const double width, const double
 
   Eigen::Matrix3Xf ret(3, N_COLS_BOX);
 
-  const double X = width;
-  const double Y = length;
-  const double Z = height;
+  const float X = static_cast<float>(width);
+  const float Y = static_cast<float>(length);
+  const float Z = static_cast<float>(height);
 
   // low face from bottom-left to top-left in counter clockwise
   Eigen::Matrix3Xf lowVertices(3, 4);
-  lowVertices.col(0) = Eigen::Vector3f(-X * 0.5, -Y * 0.5, -Z * 0.5);
-  lowVertices.col(1) = Eigen::Vector3f(+X * 0.5, -Y * 0.5, -Z * 0.5);
-  lowVertices.col(2) = Eigen::Vector3f(+X * 0.5, +Y * 0.5, -Z * 0.5);
-  lowVertices.col(3) = Eigen::Vector3f(-X * 0.5, +Y * 0.5, -Z * 0.5);
+  lowVertices.col(0) = Eigen::Vector3f(-X * 0.5F, -Y * 0.5F, -Z * 0.5F);
+  lowVertices.col(1) = Eigen::Vector3f(+X * 0.5F, -Y * 0.5F, -Z * 0.5F);
+  lowVertices.col(2) = Eigen::Vector3f(+X * 0.5F, +Y * 0.5F, -Z * 0.5F);
+  lowVertices.col(3) = Eigen::Vector3f(-X * 0.5F, +Y * 0.5F, -Z * 0.5F);
 
   // high face from bottom-left to top-left in counter clockwise
   Eigen::Matrix3Xf highVertices(3, 4);
-  highVertices.col(0) = Eigen::Vector3f(-X * 0.5, -Y * 0.5, +Z * 0.5);
-  highVertices.col(1) = Eigen::Vector3f(+X * 0.5, -Y * 0.5, +Z * 0.5);
-  highVertices.col(2) = Eigen::Vector3f(+X * 0.5, +Y * 0.5, +Z * 0.5);
-  highVertices.col(3) = Eigen::Vector3f(-X * 0.5, +Y * 0.5, +Z * 0.5);
+  highVertices.col(0) = Eigen::Vector3f(-X * 0.5F, -Y * 0.5F, +Z * 0.5F);
+  highVertices.col(1) = Eigen::Vector3f(+X * 0.5F, -Y * 0.5F, +Z * 0.5F);
+  highVertices.col(2) = Eigen::Vector3f(+X * 0.5F, +Y * 0.5F, +Z * 0.5F);
+  highVertices.col(3) = Eigen::Vector3f(-X * 0.5F, +Y * 0.5F, +Z * 0.5F);
 
   // 1 frontal face
   Eigen::Matrix3Xf frontal(3, 3 * 2);
@@ -58,7 +58,7 @@ Eigen::Matrix3Xf PainterBox::createBoxTriangles(const double width, const double
   // 2 back face
   Eigen::Matrix3Xf back(3, 3 * 2);
   back = frontal;
-  back.row(1).setConstant(+Y * 0.5);
+  back.row(1).setConstant(+Y * 0.5F);
 
   // 3 lateral right face
   Eigen::Matrix3Xf lateralR(3, 3 * 2);
@@ -72,7 +72,7 @@ Eigen::Matrix3Xf PainterBox::createBoxTriangles(const double width, const double
   // 4 lateral left face
   Eigen::Matrix3Xf lateralL(3, 3 * 2);
   lateralL = lateralR;
-  lateralL.row(0).setConstant(-X * 0.5);
+  lateralL.row(0).setConstant(-X * 0.5F);
 
   // 5 low face
   Eigen::Matrix3Xf low(3, 3 * 2);
@@ -86,7 +86,7 @@ Eigen::Matrix3Xf PainterBox::createBoxTriangles(const double width, const double
   // 6 high face
   Eigen::Matrix3Xf high(3, 3 * 2);
   high = low;
-  high.row(2).setConstant(+Z * 0.5);
+  high.row(2).setConstant(+Z * 0.5F);
 
   // all triangles
   ret << frontal, back, lateralR, lateralL, low, high;
@@ -94,7 +94,7 @@ Eigen::Matrix3Xf PainterBox::createBoxTriangles(const double width, const double
   return ret;
 }
 
-const int PainterBox::size() const { return m_size; }
+int PainterBox::size() const { return m_size; }
 
 void PainterBox::insertBox(const int i, const Eigen::Matrix3Xf &box, const Eigen::Vector3f &color) {
   assert(i < m_size);

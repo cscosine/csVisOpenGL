@@ -12,7 +12,7 @@ UniformMeshRenderer::~UniformMeshRenderer() {}
 
 void UniformMeshRenderer::initializeConcrete() { setUniformColor(Eigen::Vector4f::Ones().eval()); }
 
-void UniformMeshRenderer::drawConcrete(const Camera &camera, const Eigen::Matrix4f &m) {
+void UniformMeshRenderer::drawConcrete(const Camera & /*camera*/, const Eigen::Matrix4f & /*m*/) {
   if (m_cull)
     glEnable(GL_CULL_FACE);
   else
@@ -42,6 +42,7 @@ void UniformMeshRenderer::setUniformColor(const Eigen::Vector3f &color) {
 }
 
 void UniformMeshRenderer::setTriangles(const Eigen::Matrix3Xf &positions) {
-  getVao().uploadPositions(getShader().getVertexLocations().position, positions.data(), positions.cols());
+  getVao().uploadPositions(static_cast<GLuint>(getShader().getVertexLocations().position), positions.data(),
+                           static_cast<int>(positions.cols()));
 }
 } // namespace csVisOpenGL

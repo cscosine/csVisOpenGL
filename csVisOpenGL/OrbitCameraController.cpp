@@ -1,6 +1,6 @@
 #include <csVisOpenGL/OrbitCameraController.hpp>
 
-#include <math.h>
+#include <cmath>
 
 #include <csVisOpenGL/Camera.hpp>
 
@@ -9,6 +9,11 @@
 #include <QWheelEvent>
 
 namespace csVisOpenGL {
+
+namespace {
+constexpr float pi = static_cast<float>(M_PI);
+constexpr float twoPi = 2.0F * pi;
+} // namespace
 
 const float OrbitCameraController::defaultMouseMoveSpeed = 0.0015f;
 const float OrbitCameraController::defaultKeyboardMoveSpeed = 0.15f;
@@ -25,8 +30,8 @@ OrbitCameraController::OrbitCameraController()
       m_keyboardSpeedBoost(defaultKeyboardSpeedBoost), m_rotateSpeed(defaultRotateSpeed), m_zoomSpeed(defaultZoomSpeed),
       m_zoomSpeedScale(1), m_moveSmoothing(defaultMoveSmoothing), m_rotateSmoothing(defaultRotateSmoothing),
       m_zoomSmoothing(defaultZoomSmoothing), m_pivotPos(m_camera.getPose().translation()), m_pivotPosDest(m_pivotPos),
-      m_ypr(m_camera.getPose().linear().eulerAngles(2, 1, 0)),
-      m_yprDest(m_camera.getPose().linear().eulerAngles(2, 1, 0)), m_radius(0), m_radiusDest(m_radius),
+      m_ypr(m_camera.getPose().linear().canonicalEulerAngles(2, 1, 0)),
+      m_yprDest(m_camera.getPose().linear().canonicalEulerAngles(2, 1, 0)), m_radius(0), m_radiusDest(m_radius),
       m_scale(m_camera.getScale()), m_scaleDest(m_camera.getScale()), m_dPivotPos(Eigen::Vector3f::Zero()),
       m_dYpr(Eigen::Vector3f::Zero()), m_dRadius(0), m_dScale(0), m_lastMousePosition(-1, -1), m_leftClicked(false),
       m_rightClicked(false), m_middleClicked(false), m_minRadius(0.01f), m_maxRadius(1000.0f), m_minScale(0.01f),
@@ -68,16 +73,15 @@ void OrbitCameraController::onMouseMoveEvent(QMouseEvent &event) {
   QPointF dMouse = event.globalPosition() - m_lastMousePosition;
   if (m_rightClicked && m_settings.enableTrasl) {
     Eigen::Vector3f movement = (m_camera.left() * dMouse.x()) + (m_camera.up() * dMouse.y());
-    m_dPivotPos += movement * m_mouseMoveSpeed * m_moveSpeedScale * pow(m_radius, 0.75f);
+    m_dPivotPos += movement * m_mouseMoveSpeed * m_moveSpeedScale * std::pow(m_radius, 0.75f);
   }
 
   if (m_leftClicked && m_settings.enableRot) {
-    m_dYpr.x() -= dMouse.x() * m_rotateSpeed;
-    m_dYpr.y() += dMouse.y() * m_rotateSpeed;
+    m_dYpr.x() -= static_cast<float>(dMouse.x()) * m_rotateSpeed;
+    m_dYpr.y() += static_cast<float>(dMouse.y()) * m_rotateSpeed;
   }
 
   // Done
-  QPointF _lastMousePosition = m_lastMousePosition;
   m_lastMousePosition = event.globalPosition();
   event.accept();
 }
@@ -117,9 +121,10 @@ void OrbitCameraController::onMouseDoubleClick(QMouseEvent &event) { event.accep
 void OrbitCameraController::onWheelEvent(QWheelEvent &event) {
   if (m_settings.enableScale) {
     if (m_camera.isPerspective()) {
-      m_dRadius = -event.angleDelta().y() * m_zoomSpeed * m_zoomSpeedScale * pow(m_radius, 0.5f);
+      m_dRadius =
+          -static_cast<float>(event.angleDelta().y()) * m_zoomSpeed * m_zoomSpeedScale * std::pow(m_radius, 0.5f);
     } else {
-      m_dScale = -event.angleDelta().y() * m_zoomSpeed * m_zoomSpeedScale * pow(m_scale, 0.5f);
+      m_dScale = -static_cast<float>(event.angleDelta().y()) * m_zoomSpeed * m_zoomSpeedScale * std::pow(m_scale, 0.5f);
     }
     event.accept();
   }
@@ -163,12 +168,13 @@ void OrbitCameraController::onPaintGL() {
   if (m_keysPressed.contains(Qt::Key_Shift))
     speedBoost = m_keyboardSpeedBoost;
   m_dPivotPos += (m_camera.left() * keyDelta.x()) * m_keyboardMoveSpeed * m_moveSpeedScale * speedBoost * dT *
-                 pow(m_radius, 0.75f);
+                 std::pow(m_radius, 0.75f);
   if (m_camera.isPerspective()) {
     m_dPivotPos += (m_camera.forward() * keyDelta.y()) * m_keyboardMoveSpeed * m_moveSpeedScale * speedBoost * dT *
-                   pow(m_radius, 0.75f);
+                   std::pow(m_radius, 0.75f);
   } else {
-    m_dScale -= keyDelta.y() * m_keyboardMoveSpeed * m_moveSpeedScale * speedBoost * dT * pow(m_scale, 0.75f);
+    m_dScale -= static_cast<float>(keyDelta.y()) * m_keyboardMoveSpeed * m_moveSpeedScale * speedBoost * dT *
+                std::pow(m_scale, 0.75f);
   }
 
   // Lerp position
@@ -195,17 +201,17 @@ void OrbitCameraController::onPaintGL() {
   m_yprDest += m_dYpr;
 
   for (int i = 0; i < 3; i++) {
-    while (m_ypr(i) - m_yprDest(i) < -M_PI)
-      m_yprDest(i) -= float(2 * M_PI);
-    while (m_ypr(i) - m_yprDest(i) >= M_PI)
-      m_yprDest(i) += float(2 * M_PI);
+    while (m_ypr(i) - m_yprDest(i) < -pi)
+      m_yprDest(i) -= twoPi;
+    while (m_ypr(i) - m_yprDest(i) >= pi)
+      m_yprDest(i) += twoPi;
   }
   Eigen::Vector3f diff = m_yprDest - m_ypr;
   for (int i = 0; i < 3; i++) {
-    if (diff(i) < -M_PI)
-      diff(i) = (2 * M_PI) + diff(i);
-    if (diff(i) >= M_PI)
-      diff(i) = (2 * M_PI) - diff(i);
+    if (diff(i) < -pi)
+      diff(i) = twoPi + diff(i);
+    if (diff(i) >= pi)
+      diff(i) = twoPi - diff(i);
   }
   m_ypr += diff * m_rotateSmoothing;
   normalizeYpr(m_ypr);
@@ -248,9 +254,9 @@ void OrbitCameraController::normalizeYpr(Eigen::Vector3f &ypr) const {
   // [0..2pi[
   for (int i = 0; i < 3; i++) {
     while (ypr(i) < 0)
-      ypr(i) += float(2 * M_PI);
-    while (ypr(i) >= 2 * M_PI)
-      ypr(i) -= float(2 * M_PI);
+      ypr(i) += twoPi;
+    while (ypr(i) >= twoPi)
+      ypr(i) -= twoPi;
   }
 }
 
@@ -288,7 +294,7 @@ void OrbitCameraController::setRotation(const Eigen::Matrix3f &R, bool smooth) {
   pose.linear() = R;
   pose.translation() = m_camera.getPose().translation();
 
-  m_yprDest = pose.linear().eulerAngles(2, 1, 0);
+  m_yprDest = pose.linear().canonicalEulerAngles(2, 1, 0);
   if (!smooth) {
     this->m_ypr = m_yprDest;
     setCameraPose(pose);

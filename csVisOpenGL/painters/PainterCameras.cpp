@@ -62,13 +62,12 @@ void PainterCameras::setPose(const Eigen::Isometry3f &p, float sizex, float size
 }
 
 void PainterCameras::setPoses(const std::vector<Eigen::Isometry3f> &ps, float sizex, float sizey, float sizez) {
-  Eigen::Matrix3Xf all_lines = Eigen::Matrix3Xf::Zero(3, m_baselines.cols() * ps.size());
+  Eigen::Matrix3Xf all_lines = Eigen::Matrix3Xf::Zero(3, m_baselines.cols() * static_cast<Eigen::Index>(ps.size()));
 
-  int col = 0;
-  for (int i = 0; i < ps.size(); i++) {
+  for (std::size_t i = 0; i < ps.size(); i++) {
     const auto &p = ps[i];
 
-    all_lines.block(0, m_baselines.cols() * i, 3, m_baselines.cols()) =
+    all_lines.block(0, m_baselines.cols() * static_cast<Eigen::Index>(i), 3, m_baselines.cols()) =
         p * Eigen::Vector3f(sizex, sizey, sizez).asDiagonal() * m_baselines;
   }
 

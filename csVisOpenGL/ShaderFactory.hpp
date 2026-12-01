@@ -23,6 +23,10 @@ public:
   ShaderFactory();
   virtual ~ShaderFactory();
 
+  // owns the compiled shaders: not copyable
+  ShaderFactory(ShaderFactory const &) = delete;
+  ShaderFactory &operator=(ShaderFactory const &) = delete;
+
   std::unique_ptr<Shader> createShader(ShaderNames shader);
 
 private:
@@ -36,7 +40,7 @@ private:
   };
 
   std::map<int, ShaderProgramNames> m_shaderProgramNames;
-  std::map<QString, QOpenGLShader *> m_vertexShaders;
-  std::map<QString, QOpenGLShader *> m_fragmentShaders;
+  std::map<QString, std::unique_ptr<QOpenGLShader>> m_vertexShaders;
+  std::map<QString, std::unique_ptr<QOpenGLShader>> m_fragmentShaders;
 };
 } // namespace csVisOpenGL

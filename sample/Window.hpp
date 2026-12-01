@@ -20,7 +20,7 @@ class Window : public QMainWindow {
   float radius;
 
 public:
-  Window(QWidget *parent = 0);
+  Window(QWidget *parent = nullptr);
   virtual ~Window();
 
 public slots:

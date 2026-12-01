@@ -12,7 +12,7 @@ UniformLineRenderer::~UniformLineRenderer() {}
 
 void UniformLineRenderer::initializeConcrete() { setUniformColor(Eigen::Vector4f::Ones().eval()); }
 
-void UniformLineRenderer::drawConcrete(const Camera &camera, const Eigen::Matrix4f &m) {
+void UniformLineRenderer::drawConcrete(const Camera & /*camera*/, const Eigen::Matrix4f & /*m*/) {
   glLineWidth(m_lineWidth);
 
   getShader().bind();
@@ -39,7 +39,8 @@ void UniformLineRenderer::setUniformColor(const Eigen::Vector3f &color) {
 }
 
 void UniformLineRenderer::setLines(const Eigen::Matrix3Xf &positions) {
-  getVao().uploadPositions(getShader().getVertexLocations().position, positions.data(), positions.cols());
+  getVao().uploadPositions(static_cast<GLuint>(getShader().getVertexLocations().position), positions.data(),
+                           static_cast<int>(positions.cols()));
 }
 
 } // namespace csVisOpenGL

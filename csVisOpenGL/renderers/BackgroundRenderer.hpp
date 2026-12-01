@@ -8,7 +8,7 @@ class BackgroundRenderer : public Renderer {
 private:
 public:
   BackgroundRenderer();
-  virtual ~BackgroundRenderer() {};
+  virtual ~BackgroundRenderer() {}
 
   void setColors(const Eigen::Vector4f &zenithColor, const Eigen::Vector4f &horizonColor,
                  const Eigen::Vector4f &nadirColor);

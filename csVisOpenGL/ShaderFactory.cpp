@@ -1,7 +1,9 @@
 #include <QOpenGLContext>
+#include <QOpenGLShader>
 #include <QSurfaceFormat>
 #include <csVisOpenGL/ShaderFactory.hpp>
 #include <iostream>
+#include <utility>
 
 #include <csVisOpenGL/Shader.hpp>
 
@@ -27,6 +29,33 @@ QString glslVersionLine() {
   return QStringLiteral("#version 130\n");
 }
 
+// The shader of type type compiled from the file fileName (read from the resources), cached in shaders; nullptr (and
+// the error on std::cerr) when the file cannot be read or does not compile
+QOpenGLShader *getOrCompileShader(std::map<QString, std::unique_ptr<QOpenGLShader>> &shaders, QString const &fileName,
+                                  QOpenGLShader::ShaderTypeBit type) {
+  auto const it = shaders.find(fileName);
+  if (it != shaders.end())
+    return it->second.get();
+
+  QFile file(fileName);
+  if (!file.open(QFile::ReadOnly)) {
+    std::cerr << fileName.toStdString() << " shader: cannot open the file: " << file.errorString().toStdString()
+              << '\n';
+    return nullptr;
+  }
+  QString source = QString::fromUtf8(file.readAll());
+  source.prepend(glslVersionLine());
+
+  auto shader = std::make_unique<QOpenGLShader>(type);
+  if (!shader->compileSourceCode(source)) {
+    std::cerr << fileName.toStdString() << " shader compile error: " << shader->log().toStdString() << '\n';
+    return nullptr;
+  }
+  QOpenGLShader *const compiled = shader.get();
+  shaders.emplace(fileName, std::move(shader));
+  return compiled;
+}
+
 } // namespace
 
 ShaderFactory::ShaderFactory() {
@@ -40,72 +69,23 @@ ShaderFactory::ShaderFactory() {
   m_shaderProgramNames[ShaderNames::Texture] = ShaderProgramNames(":/shaders/texture.vp", ":/shaders/texture.fp");
 }
 
-ShaderFactory::~ShaderFactory() {
-  for (auto it : m_vertexShaders)
-    delete it.second;
-  for (auto it : m_fragmentShaders)
-    delete it.second;
-
-  m_vertexShaders.clear();
-  m_fragmentShaders.clear();
-}
+ShaderFactory::~ShaderFactory() = default;
 
 std::unique_ptr<Shader> ShaderFactory::createShader(ShaderNames shader) {
   // Get the program names
   auto shaderNamesIterator = m_shaderProgramNames.find(int(shader));
   if (shaderNamesIterator == m_shaderProgramNames.end())
     return nullptr;
-  const QString &vertexName = shaderNamesIterator->second.vertexProgramName;
-  const QString &fragmentName = shaderNamesIterator->second.fragmentProgramName;
+  QString const &vertexName = shaderNamesIterator->second.vertexProgramName;
+  QString const &fragmentName = shaderNamesIterator->second.fragmentProgramName;
 
-  // Get vertex shader
-  QOpenGLShader *vertex = nullptr;
-  {
-    auto it = m_vertexShaders.find(vertexName);
-    if (it != m_vertexShaders.end())
-      vertex = it->second;
-    else {
-      vertex = new QOpenGLShader(QOpenGLShader::Vertex);
+  QOpenGLShader *const vertex = getOrCompileShader(m_vertexShaders, vertexName, QOpenGLShader::Vertex);
+  if (vertex == nullptr)
+    return nullptr;
+  QOpenGLShader *const fragment = getOrCompileShader(m_fragmentShaders, fragmentName, QOpenGLShader::Fragment);
+  if (fragment == nullptr)
+    return nullptr;
 
-      QFile f(vertexName);
-      f.open(QFile::ReadOnly);
-      QString source(f.readAll());
-      source.prepend(glslVersionLine());
-      // if (!vertex->compileSourceFile(vertexName))
-      if (!vertex->compileSourceCode(source))
-
-      {
-        std::cerr << vertexName.toStdString() << " shader compile error; " << vertex->log().toStdString() << std::endl;
-        return nullptr;
-      }
-      m_vertexShaders[vertexName] = vertex;
-    }
-  }
-
-  // Get fragment shader
-  QOpenGLShader *fragment = nullptr;
-  {
-    auto it = m_fragmentShaders.find(fragmentName);
-    if (it != m_fragmentShaders.end())
-      fragment = it->second;
-    else {
-      fragment = new QOpenGLShader(QOpenGLShader::Fragment);
-      QFile f(fragmentName);
-      f.open(QFile::ReadOnly);
-      QString source(f.readAll());
-      source.prepend(glslVersionLine());
-
-      // if (!fragment->compileSourceFile(fragmentName))
-      if (!fragment->compileSourceCode(source)) {
-        std::cerr << fragmentName.toStdString() << " shader compile error: " << fragment->log().toStdString()
-                  << std::endl;
-        return nullptr;
-      }
-      m_fragmentShaders[fragmentName] = fragment;
-    }
-  }
-
-  // Crate shader
   return std::make_unique<Shader>(vertex, fragment);
 }
 

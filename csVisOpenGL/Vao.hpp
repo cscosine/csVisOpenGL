@@ -2,13 +2,18 @@
 
 #include <QOpenGLExtraFunctions>
 
-#include <cassert>
+#include <map>
+#include <memory>
 
 namespace csVisOpenGL {
 class Vao {
 public:
   Vao();
   virtual ~Vao();
+
+  // owns the GL names of the VAO and of its VBOs, deleted by the destructor: not copyable
+  Vao(Vao const &) = delete;
+  Vao &operator=(Vao const &) = delete;
 
   void initialize(std::shared_ptr<QOpenGLExtraFunctions> const &glExtraFunctions);
 
@@ -22,7 +27,7 @@ public:
 
 private:
   GLuint m_vao;
-  std::map<GLint, GLuint> m_locationToVbo;
+  std::map<GLuint, GLuint> m_locationToVbo;
   int m_count;
 
   std::shared_ptr<QOpenGLExtraFunctions> m_glExtraFunctions;

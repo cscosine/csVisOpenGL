@@ -7,7 +7,7 @@ class BackgroundSolidRenderer : public Renderer {
 
 public:
   BackgroundSolidRenderer();
-  virtual ~BackgroundSolidRenderer() {};
+  virtual ~BackgroundSolidRenderer() {}
 
   void setColor(const Eigen::Vector4f &color);
   void setColor(const Eigen::Vector3f &color);

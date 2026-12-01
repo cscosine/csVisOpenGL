@@ -3,7 +3,7 @@
 
 namespace csVisOpenGL {
 
-namespace detail {
+namespace {
 
 void uploadVBO(QOpenGLExtraFunctions &glExtraFunctions, GLuint vao, GLuint vbo, const float *values, int count,
                GLenum usage) {
@@ -11,7 +11,7 @@ void uploadVBO(QOpenGLExtraFunctions &glExtraFunctions, GLuint vao, GLuint vbo, 
   glExtraFunctions.glBindVertexArray(vao);
   {
     glExtraFunctions.glBindBuffer(GL_ARRAY_BUFFER, vbo);
-    glExtraFunctions.glBufferData(GL_ARRAY_BUFFER, sizeof(float) * count, values, usage);
+    glExtraFunctions.glBufferData(GL_ARRAY_BUFFER, static_cast<GLsizeiptr>(sizeof(float)) * count, values, usage);
     glExtraFunctions.glBindBuffer(GL_ARRAY_BUFFER, 0);
   }
   glExtraFunctions.glBindVertexArray(0);
@@ -30,7 +30,7 @@ GLuint createVBO(QOpenGLExtraFunctions &glExtraFunctions, GLuint vao, GLuint loc
 
   // Setup the VBO
   glExtraFunctions.glBindBuffer(GL_ARRAY_BUFFER, vbo);
-  glExtraFunctions.glVertexAttribPointer(location, size, type, normalized, 0, 0);
+  glExtraFunctions.glVertexAttribPointer(location, size, type, normalized, 0, nullptr);
   glExtraFunctions.glEnableVertexAttribArray(location);
   glExtraFunctions.glBindBuffer(GL_ARRAY_BUFFER, 0);
 
@@ -39,7 +39,7 @@ GLuint createVBO(QOpenGLExtraFunctions &glExtraFunctions, GLuint vao, GLuint loc
 
   return vbo;
 }
-} // namespace detail
+} // namespace
 
 Vao::Vao() : m_vao(0), m_locationToVbo{}, m_count(-1), m_glExtraFunctions{nullptr} {}
 
@@ -61,33 +61,33 @@ void Vao::initialize(std::shared_ptr<QOpenGLExtraFunctions> const &glExtraFuncti
 
 void Vao::uploadPositions(GLuint location, const float *values, int count) {
   if (m_locationToVbo.find(location) == m_locationToVbo.end()) {
-    m_locationToVbo[location] = detail::createVBO(*m_glExtraFunctions, m_vao, location, 3, GL_FLOAT, false);
+    m_locationToVbo[location] = createVBO(*m_glExtraFunctions, m_vao, location, 3, GL_FLOAT, false);
   }
-  detail::uploadVBO(*m_glExtraFunctions, m_vao, m_locationToVbo[location], values, count * 3, GL_STATIC_DRAW);
+  uploadVBO(*m_glExtraFunctions, m_vao, m_locationToVbo[location], values, count * 3, GL_STATIC_DRAW);
   m_count = count;
 }
 
 void Vao::uploadVertexColors(GLuint location, const float *values, int count) {
   if (m_locationToVbo.find(location) == m_locationToVbo.end()) {
-    m_locationToVbo[location] = detail::createVBO(*m_glExtraFunctions, m_vao, location, 4, GL_FLOAT, false);
+    m_locationToVbo[location] = createVBO(*m_glExtraFunctions, m_vao, location, 4, GL_FLOAT, false);
   }
-  detail::uploadVBO(*m_glExtraFunctions, m_vao, m_locationToVbo[location], values, count * 4, GL_STATIC_DRAW);
+  uploadVBO(*m_glExtraFunctions, m_vao, m_locationToVbo[location], values, count * 4, GL_STATIC_DRAW);
   m_count = count;
 }
 
 void Vao::uploadNormals(GLuint location, const float *values, int count) {
   if (m_locationToVbo.find(location) == m_locationToVbo.end()) {
-    m_locationToVbo[location] = detail::createVBO(*m_glExtraFunctions, m_vao, location, 3, GL_FLOAT, true);
+    m_locationToVbo[location] = createVBO(*m_glExtraFunctions, m_vao, location, 3, GL_FLOAT, true);
   }
-  detail::uploadVBO(*m_glExtraFunctions, m_vao, m_locationToVbo[location], values, count * 3, GL_STATIC_DRAW);
+  uploadVBO(*m_glExtraFunctions, m_vao, m_locationToVbo[location], values, count * 3, GL_STATIC_DRAW);
   m_count = count;
 }
 
 void Vao::uploadTexCoords0(GLuint location, const float *values, int count) {
   if (m_locationToVbo.find(location) == m_locationToVbo.end()) {
-    m_locationToVbo[location] = detail::createVBO(*m_glExtraFunctions, m_vao, location, 2, GL_FLOAT, false);
+    m_locationToVbo[location] = createVBO(*m_glExtraFunctions, m_vao, location, 2, GL_FLOAT, false);
   }
-  detail::uploadVBO(*m_glExtraFunctions, m_vao, m_locationToVbo[location], values, count * 2, GL_STATIC_DRAW);
+  uploadVBO(*m_glExtraFunctions, m_vao, m_locationToVbo[location], values, count * 2, GL_STATIC_DRAW);
   m_count = count;
 }
 

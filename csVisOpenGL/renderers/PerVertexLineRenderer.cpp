@@ -14,7 +14,7 @@ PerVertexLineRenderer::~PerVertexLineRenderer() {}
 
 void PerVertexLineRenderer::initializeConcrete() { setUniformColor(Eigen::Vector4f::Ones().eval()); }
 
-void PerVertexLineRenderer::drawConcrete(const Camera &camera, const Eigen::Matrix4f &m) {
+void PerVertexLineRenderer::drawConcrete(const Camera & /*camera*/, const Eigen::Matrix4f & /*m*/) {
   glLineWidth(m_lineWidth);
 
   getShader().bind();
@@ -42,8 +42,10 @@ void PerVertexLineRenderer::setUniformColor(const Eigen::Vector3f &color) {
 
 void PerVertexLineRenderer::setLines(const Eigen::Matrix3Xf &positions, const Eigen::Matrix4Xf &colors) {
   assert(positions.cols() == colors.cols());
-  getVao().uploadPositions(getShader().getVertexLocations().position, positions.data(), positions.cols());
-  getVao().uploadVertexColors(getShader().getVertexLocations().color, colors.data(), colors.cols());
+  getVao().uploadPositions(static_cast<GLuint>(getShader().getVertexLocations().position), positions.data(),
+                           static_cast<int>(positions.cols()));
+  getVao().uploadVertexColors(static_cast<GLuint>(getShader().getVertexLocations().color), colors.data(),
+                              static_cast<int>(colors.cols()));
 }
 
 void PerVertexLineRenderer::setLines(const Eigen::Matrix3Xf &positions, const Eigen::Matrix3Xf &colors) {

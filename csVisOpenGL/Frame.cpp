@@ -65,15 +65,12 @@ void Frame::initializeGL() {
   makeCurrent();
   m_openGLExtraFunctions->initializeOpenGLFunctions();
 
-  m_openGLExtraFunctions->glEnable(GL_DEPTH_TEST);
   m_openGLExtraFunctions->glEnable(GL_SCISSOR_TEST);
-  // glShadeModel(GL_SMOOTH);
-  m_openGLExtraFunctions->glClearColor(0.0, 0.0, 0.0, 0.0);
-  m_openGLExtraFunctions->glClearDepthf(0.0);
+  m_openGLExtraFunctions->glClearColor(0.0F, 0.0F, 0.0F, 0.0F);
 
   // Initialize visualizers already added
-  for (int i = 0; i < m_visualizers.size(); i++)
-    m_visualizers[i]->initialize(*m_shaderFactory, m_openGLExtraFunctions);
+  for (auto const &visualizer : m_visualizers)
+    visualizer->initialize(*m_shaderFactory, m_openGLExtraFunctions);
 
   // Initialize timers
   this->startTimer(40);
@@ -84,7 +81,7 @@ void Frame::initializeGL() {
   m_initialized = true;
 }
 
-void Frame::timerEvent(QTimerEvent *event) { this->update(); }
+void Frame::timerEvent(QTimerEvent * /*event*/) { this->update(); }
 
 void Frame::paintGL() {
   if (!m_initialized)
@@ -101,32 +98,35 @@ void Frame::paintGL() {
   emit m_frameSignals.paintGL();
 
   // Update visualizers
-  for (int i = 0; i < m_visualizers.size(); i++) {
-    m_visualizers[i]->update(m_cameraState.getCamera());
+  for (auto const &visualizer : m_visualizers) {
+    visualizer->update(m_cameraState.getCamera());
   }
 
-  // Draw
-  glClear(GL_DEPTH_BUFFER_BIT | GL_COLOR_BUFFER_BIT);
-  glDepthMask(true);
+  // Draw: the depth state is set on every paint, QPainter may change it between frames
+  m_openGLExtraFunctions->glClearDepthf(1.0F);
+  m_openGLExtraFunctions->glDepthFunc(GL_LESS);
+  m_openGLExtraFunctions->glEnable(GL_DEPTH_TEST);
+  m_openGLExtraFunctions->glDepthMask(GL_TRUE);
+  m_openGLExtraFunctions->glClear(GL_DEPTH_BUFFER_BIT | GL_COLOR_BUFFER_BIT);
 
   // Background
   glDisable(GL_DEPTH_TEST);
-  for (int i = 0; i < m_visualizers.size(); i++) {
-    m_visualizers[i]->paintBackground(m_cameraState.getCamera());
+  for (auto const &visualizer : m_visualizers) {
+    visualizer->paintBackground(m_cameraState.getCamera());
   }
 
   // Solid
   glEnable(GL_DEPTH_TEST);
-  for (int i = 0; i < m_visualizers.size(); i++) {
-    m_visualizers[i]->paint(m_cameraState.getCamera());
+  for (auto const &visualizer : m_visualizers) {
+    visualizer->paint(m_cameraState.getCamera());
   }
 
   // Transparent
   glDepthMask(false);
   glEnable(GL_BLEND);
   glBlendFunc(GL_SRC_ALPHA, GL_ONE_MINUS_SRC_ALPHA);
-  for (int i = 0; i < m_visualizers.size(); i++) {
-    m_visualizers[i]->paintTransparent(m_cameraState.getCamera());
+  for (auto const &visualizer : m_visualizers) {
+    visualizer->paintTransparent(m_cameraState.getCamera());
   }
   glDepthMask(true);
   glDisable(GL_BLEND);
@@ -136,12 +136,12 @@ void Frame::paintGL() {
   painter.endNativePainting();
   painter.save();
   painter.setClipping(true);
-  painter.setClipRect(
-      QRect(0, 0, m_cameraState.getCamera().getViewSize().x(), m_cameraState.getCamera().getViewSize().y()));
+  painter.setClipRect(QRect(0, 0, static_cast<int>(m_cameraState.getCamera().getViewSize().x()),
+                            static_cast<int>(m_cameraState.getCamera().getViewSize().y())));
   painter.translate(QPoint(0, 0));
 
-  for (int i = 0; i < m_visualizers.size(); i++) {
-    m_visualizers[i]->paintQt(m_cameraState.getCamera(), painter);
+  for (auto const &visualizer : m_visualizers) {
+    visualizer->paintQt(m_cameraState.getCamera(), painter);
   }
 
   painter.restore();
@@ -152,8 +152,8 @@ void Frame::paintGL() {
 
   // after
   // glFlush();
-  for (int i = 0; i < m_visualizers.size(); i++) {
-    m_visualizers[i]->afterPaint(m_cameraState.getCamera());
+  for (auto const &visualizer : m_visualizers) {
+    visualizer->afterPaint(m_cameraState.getCamera());
   }
 }
 
@@ -171,7 +171,7 @@ bool Frame::event(QEvent *event) {
     emit m_frameSignals.mouseDoubleClick(static_cast<QMouseEvent &>(*event));
     return true;
   }
-  return QWidget::event(event);
+  return QOpenGLWidget::event(event);
 }
 
 void Frame::focusOutEvent(QFocusEvent *event) {

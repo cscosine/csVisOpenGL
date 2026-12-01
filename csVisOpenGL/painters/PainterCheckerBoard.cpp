@@ -49,10 +49,10 @@ void PainterCheckerBoard::setCheckerBoard(int w, int h, float squareSize, const 
     baseSquare.col(4) = Eigen::Vector3f(0, squareSize, 0);
     baseSquare.col(5) = baseSquare.col(0);
 
-    int numEvenLines = std::ceil(w / 2.0);
+    int numEvenLines = static_cast<int>(std::ceil(w / 2.0));
     int numOddLines = w - numEvenLines;
 
-    int numSquaresEven = std::ceil(h / 2.0);
+    int numSquaresEven = static_cast<int>(std::ceil(h / 2.0));
     int numSquaresOdd = h - numSquaresEven;
 
     int numSqBlack = numEvenLines * numSquaresEven + numOddLines * numSquaresOdd;
@@ -64,25 +64,28 @@ void PainterCheckerBoard::setCheckerBoard(int w, int h, float squareSize, const 
     for (int i = 0; i < numEvenLines; i++) {
       for (int j = 0; j < numSquaresEven; j++) {
         squaresBlack.block(0, countB * baseSquare.cols(), 3, 6) =
-            baseSquare.colwise() + Eigen::Vector3f(xBase + j * 2 * squareSize, yBase + i * 2 * squareSize, 0);
+            baseSquare.colwise() + Eigen::Vector3f(xBase + static_cast<float>(j * 2) * squareSize,
+                                                   yBase + static_cast<float>(i * 2) * squareSize, 0);
         countB++;
       }
       for (int j = 0; j < numSquaresOdd; j++) {
         squaresWhite.block(0, countW * baseSquare.cols(), 3, 6) =
-            baseSquare.colwise() + Eigen::Vector3f(xBase + ((j * 2) + 1) * squareSize, yBase + i * 2 * squareSize, 0);
+            baseSquare.colwise() + Eigen::Vector3f(xBase + static_cast<float>((j * 2) + 1) * squareSize,
+                                                   yBase + static_cast<float>(i * 2) * squareSize, 0);
         countW++;
       }
     }
     for (int i = 0; i < numOddLines; i++) {
       for (int j = 0; j < numSquaresOdd; j++) {
         squaresBlack.block(0, countB * baseSquare.cols(), 3, 6) =
-            baseSquare.colwise() +
-            Eigen::Vector3f(xBase + ((j * 2) + 1) * squareSize, yBase + ((i * 2) + 1) * squareSize, 0);
+            baseSquare.colwise() + Eigen::Vector3f(xBase + static_cast<float>((j * 2) + 1) * squareSize,
+                                                   yBase + static_cast<float>((i * 2) + 1) * squareSize, 0);
         countB++;
       }
       for (int j = 0; j < numSquaresEven; j++) {
         squaresWhite.block(0, countW * baseSquare.cols(), 3, 6) =
-            baseSquare.colwise() + Eigen::Vector3f(xBase + j * 2 * squareSize, yBase + ((i * 2) + 1) * squareSize, 0);
+            baseSquare.colwise() + Eigen::Vector3f(xBase + static_cast<float>(j * 2) * squareSize,
+                                                   yBase + static_cast<float>((i * 2) + 1) * squareSize, 0);
         countW++;
       }
     }

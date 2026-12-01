@@ -1,6 +1,6 @@
 #pragma once
 
-#include <map>
+#include <unordered_map>
 
 #include <Eigen/Core>
 #include <QOpenGLFunctions>
@@ -16,6 +16,10 @@ class TexturesManager {
 public:
   TexturesManager();
   virtual ~TexturesManager();
+
+  // owns the GL names of the textures, deleted by the destructor: not copyable
+  TexturesManager(TexturesManager const &) = delete;
+  TexturesManager &operator=(TexturesManager const &) = delete;
 
   GLuint uploadTexture(const QImage &tex);
   Eigen::Vector2i getTextureSize(GLuint id) const;
