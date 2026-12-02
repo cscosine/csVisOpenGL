@@ -91,3 +91,5 @@ cs_install_target(csVisOpenGL COMPONENT csVisOpenGL DEFAULT)
 
 add_subdirectory(renderers)
 add_subdirectory(painters)
+
+add_subdirectory(tests)

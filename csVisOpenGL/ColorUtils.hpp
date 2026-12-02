@@ -19,9 +19,10 @@ public:
   template <typename Derived>
   static Eigen::Matrix3Xf gradientBlueToGreen(const Eigen::MatrixBase<Derived> &v, float min, float max) {
     Eigen::Matrix3Xf mat(3, v.size());
+    auto const values = v.template cast<float>().eval();
 
-    for (int i = 0; i < v.size(); i++) {
-      mat.col(i) = gradientBlueToGreen(v(i), min, max);
+    for (Eigen::Index i = 0; i < v.size(); i++) {
+      mat.col(i) = gradientBlueToGreen(values(i), min, max);
     }
     return mat;
   }
@@ -29,9 +30,10 @@ public:
   template <typename Derived>
   static Eigen::Matrix3Xf gradientRedToGreen(const Eigen::MatrixBase<Derived> &v, float min, float max) {
     Eigen::Matrix3Xf mat(3, v.size());
+    auto const values = v.template cast<float>().eval();
 
-    for (int i = 0; i < v.size(); i++) {
-      mat.col(i) = gradientRedToGreen(v(i), min, max);
+    for (Eigen::Index i = 0; i < v.size(); i++) {
+      mat.col(i) = gradientRedToGreen(values(i), min, max);
     }
     return mat;
   }
@@ -39,9 +41,10 @@ public:
   template <typename Derived>
   static Eigen::Matrix3Xf gradientGreenToRed(const Eigen::MatrixBase<Derived> &v, float min, float max) {
     Eigen::Matrix3Xf mat(3, v.size());
+    auto const values = v.template cast<float>().eval();
 
-    for (int i = 0; i < v.size(); i++) {
-      mat.col(i) = gradientGreenToRed(v(i), min, max);
+    for (Eigen::Index i = 0; i < v.size(); i++) {
+      mat.col(i) = gradientGreenToRed(values(i), min, max);
     }
     return mat;
   }

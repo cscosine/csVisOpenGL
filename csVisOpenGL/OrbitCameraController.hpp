@@ -87,14 +87,14 @@ public:
 
   // Controller interface
 public slots:
-  void onFocusOutEvent(QFocusEvent &eventevent) override;
-  void onKeyPressEvent(QKeyEvent &eventevent) override;
-  void onKeyReleaseEvent(QKeyEvent &eventevent) override;
-  void onMouseMoveEvent(QMouseEvent &eventevent) override;
-  void onMousePressEvent(QMouseEvent &eventevent) override;
-  void onMouseReleaseEvent(QMouseEvent &eventevent) override;
-  void onMouseDoubleClick(QMouseEvent &eventevent) override;
-  void onWheelEvent(QWheelEvent &eventevent) override;
+  void onFocusOutEvent(QFocusEvent &event) override;
+  void onKeyPressEvent(QKeyEvent &event) override;
+  void onKeyReleaseEvent(QKeyEvent &event) override;
+  void onMouseMoveEvent(QMouseEvent &event) override;
+  void onMousePressEvent(QMouseEvent &event) override;
+  void onMouseReleaseEvent(QMouseEvent &event) override;
+  void onMouseDoubleClick(QMouseEvent &event) override;
+  void onWheelEvent(QWheelEvent &event) override;
 
   void onResizeGL(int width, int height) override;
   void onPaintGL() override;

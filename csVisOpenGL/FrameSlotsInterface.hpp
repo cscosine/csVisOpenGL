@@ -15,14 +15,14 @@ class FrameSlotsInterface : public QObject {
   Q_OBJECT
 
 public slots:
-  virtual void onFocusOutEvent(QFocusEvent &eventevent) = 0;
-  virtual void onKeyPressEvent(QKeyEvent &eventevent) = 0;
-  virtual void onKeyReleaseEvent(QKeyEvent &eventevent) = 0;
-  virtual void onMouseMoveEvent(QMouseEvent &eventevent) = 0;
-  virtual void onMousePressEvent(QMouseEvent &eventevent) = 0;
-  virtual void onMouseReleaseEvent(QMouseEvent &eventevent) = 0;
-  virtual void onMouseDoubleClick(QMouseEvent &eventevent) = 0;
-  virtual void onWheelEvent(QWheelEvent &eventevent) = 0;
+  virtual void onFocusOutEvent(QFocusEvent &event) = 0;
+  virtual void onKeyPressEvent(QKeyEvent &event) = 0;
+  virtual void onKeyReleaseEvent(QKeyEvent &event) = 0;
+  virtual void onMouseMoveEvent(QMouseEvent &event) = 0;
+  virtual void onMousePressEvent(QMouseEvent &event) = 0;
+  virtual void onMouseReleaseEvent(QMouseEvent &event) = 0;
+  virtual void onMouseDoubleClick(QMouseEvent &event) = 0;
+  virtual void onWheelEvent(QWheelEvent &event) = 0;
 
   virtual void onResizeGL(int width, int height) = 0;
   virtual void onPaintGL() = 0;

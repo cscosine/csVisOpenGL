@@ -13,14 +13,14 @@
 namespace csVisOpenGL {
 namespace {
 
-template <typename T> constexpr bool isNotCopyable = !std::is_copy_constructible_v<T> && !std::is_copy_assignable_v<T>;
+template <typename T> constexpr bool kIsNotCopyable = !std::is_copy_constructible_v<T> && !std::is_copy_assignable_v<T>;
 
-static_assert(isNotCopyable<Vao>);
-static_assert(isNotCopyable<TexturesManager>);
-static_assert(isNotCopyable<ShaderFactory>);
-static_assert(isNotCopyable<Shader>);
-static_assert(isNotCopyable<Renderer>);
-static_assert(isNotCopyable<Frame>);
+static_assert(kIsNotCopyable<Vao>);
+static_assert(kIsNotCopyable<TexturesManager>);
+static_assert(kIsNotCopyable<ShaderFactory>);
+static_assert(kIsNotCopyable<Shader>);
+static_assert(kIsNotCopyable<Renderer>);
+static_assert(kIsNotCopyable<Frame>);
 
 } // namespace
 } // namespace csVisOpenGL
