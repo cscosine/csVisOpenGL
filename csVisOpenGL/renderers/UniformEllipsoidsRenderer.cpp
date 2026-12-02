@@ -9,8 +9,12 @@
 
 namespace csVisOpenGL {
 
+namespace {
+constexpr double kPi = static_cast<double>(EIGEN_PI);
+} // namespace
+
 UniformEllipsoidsRenderer3D::UniformEllipsoidsRenderer3D()
-    : Renderer(ShaderFactory::ShaderNames::DiffuseUniform), m_lineWidth(1) {
+    : Renderer(ShaderFactory::ShaderNames::kDiffuseUniform), m_lineWidth(1) {
   // create sphere points
   float radius = 1;
   int rings = 32;
@@ -18,21 +22,21 @@ UniformEllipsoidsRenderer3D::UniformEllipsoidsRenderer3D()
   float const R = 1.0F / static_cast<float>(rings - 1);
   float const S = 1.0F / static_cast<float>(sectors - 1);
   Eigen::Matrix3Xf points;
-  points.resize(Eigen::NoChange, rings * sectors);
+  points.resize(Eigen::NoChange, static_cast<Eigen::Index>(rings) * sectors);
   int pos = 0;
   for (int r = 0; r < rings; r++) {
     for (int s = 0; s < sectors; s++) {
-      float const y = static_cast<float>(std::sin(-M_PI_2 + M_PI * r * static_cast<double>(R)));
-      float const x = static_cast<float>(std::cos(2 * M_PI * s * static_cast<double>(S)) *
-                                         std::sin(M_PI * r * static_cast<double>(R)));
-      float const z = static_cast<float>(std::sin(2 * M_PI * s * static_cast<double>(S)) *
-                                         std::sin(M_PI * r * static_cast<double>(R)));
+      float const y = static_cast<float>(std::sin(-kPi / 2 + kPi * r * static_cast<double>(R)));
+      float const x = static_cast<float>(std::cos(2 * kPi * s * static_cast<double>(S)) *
+                                         std::sin(kPi * r * static_cast<double>(R)));
+      float const z = static_cast<float>(std::sin(2 * kPi * s * static_cast<double>(S)) *
+                                         std::sin(kPi * r * static_cast<double>(R)));
 
       points.col(pos++) = Eigen::Vector3f(x * radius, y * radius, z * radius);
     }
   }
 
-  m_spherePoints.resize(Eigen::NoChange, (rings - 1) * sectors * 4);
+  m_spherePoints.resize(Eigen::NoChange, static_cast<Eigen::Index>(rings - 1) * sectors * 4);
   pos = 0;
   for (int r = 0; r < rings - 1; r++) {
     for (int s = 0; s < sectors; s++) {
@@ -109,17 +113,17 @@ void UniformEllipsoidsRenderer3D::setCovariances(const std::vector<Eigen::Isomet
 //---------------------------------------------------------------------------------------------------------
 
 UniformEllipsoidsRenderer2D::UniformEllipsoidsRenderer2D()
-    : Renderer(ShaderFactory::ShaderNames::DiffuseUniform), m_lineWidth(1) {
+    : Renderer(ShaderFactory::ShaderNames::kDiffuseUniform), m_lineWidth(1) {
   // create sphere points
   int sectors = 32;
   float const S = 1.0F / static_cast<float>(sectors - 1);
   Eigen::Matrix3Xf points;
-  m_circlePoints.resize(Eigen::NoChange, 2 * sectors);
+  m_circlePoints.resize(Eigen::NoChange, static_cast<Eigen::Index>(2) * sectors);
   int pos = 0;
   m_circlePoints.col(pos++) = Eigen::Vector3f(1, 0.0, 0.0);
   for (int s = 1; s < sectors; s++) {
-    float const x = static_cast<float>(std::cos(2 * M_PI * s * static_cast<double>(S)));
-    float const y = static_cast<float>(std::sin(2 * M_PI * s * static_cast<double>(S)));
+    float const x = static_cast<float>(std::cos(2 * kPi * s * static_cast<double>(S)));
+    float const y = static_cast<float>(std::sin(2 * kPi * s * static_cast<double>(S)));
 
     m_circlePoints.col(pos++) = Eigen::Vector3f(x, y, 0.0);
     m_circlePoints.col(pos++) = Eigen::Vector3f(x, y, 0.0);

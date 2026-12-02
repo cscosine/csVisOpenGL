@@ -16,18 +16,19 @@
 static void checkAndQuit(Window const &window) {
   auto const views = window.findChildren<QOpenGLWidget *>();
   if (views.isEmpty()) {
-    std::cerr << "smoke: failed, no OpenGL view" << std::endl;
+    std::cerr << "smoke: failed, no OpenGL view\n";
     std::_Exit(1);
   }
   for (QOpenGLWidget const *view : views) {
     if (!view->isValid() || view->context() == nullptr) {
-      std::cerr << "smoke: failed, no OpenGL context for " << view->objectName().toStdString() << std::endl;
+      std::cerr << "smoke: failed, no OpenGL context for " << view->objectName().toStdString() << '\n';
       std::_Exit(1);
     }
   }
   QSurfaceFormat const format = views.front()->format();
   std::cout << "smoke: ok, platform " << QApplication::platformName().toStdString() << ", " << views.size()
-            << " OpenGL view(s), OpenGL " << format.majorVersion() << "." << format.minorVersion() << std::endl;
+            << " OpenGL view(s), OpenGL " << format.majorVersion() << "." << format.minorVersion() << '\n'
+            << std::flush; // std::_Exit does not flush
   std::_Exit(0);
 }
 

@@ -25,6 +25,7 @@ public:
   Eigen::Vector2i getTextureSize(GLuint id) const;
   void releaseTexture(GLuint id);
 
+private:
   std::unordered_map<GLuint, Eigen::Vector2i> m_textureSizes;
 };
 } // namespace csVisOpenGL

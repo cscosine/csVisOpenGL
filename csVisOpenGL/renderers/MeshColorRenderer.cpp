@@ -1,6 +1,6 @@
 #include <csVisOpenGL/renderers/MeshColorRenderer.hpp>
 
-#include <math.h>
+#include <cmath>
 
 #include <csVisOpenGL/Camera.hpp>
 #include <csVisOpenGL/Shader.hpp>
@@ -11,9 +11,9 @@ namespace csVisOpenGL {
 MeshColorRenderer::Light::Light()
     : enabled(false), position(Eigen::Vector3f::Zero()), dir(Eigen::Vector3f::UnitX()), color(Eigen::Vector3f::Ones()),
       spot(false), specularEnabled(true), attenuation(0), ambientCoefficient(0.2f),
-      coneAngle(static_cast<float>(M_PI / 4.0)) {}
+      coneAngle(static_cast<float>(EIGEN_PI) / 4.0F) {}
 
-MeshColorRenderer::MeshColorRenderer() : Renderer(ShaderFactory::ShaderNames::MeshColor), m_cull(false) {}
+MeshColorRenderer::MeshColorRenderer() : Renderer(ShaderFactory::ShaderNames::kMeshColor), m_cull(false) {}
 
 MeshColorRenderer::~MeshColorRenderer() {}
 

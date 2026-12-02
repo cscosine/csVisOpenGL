@@ -8,7 +8,7 @@
 namespace csVisOpenGL {
 
 PerVertexLineRenderer::PerVertexLineRenderer()
-    : Renderer(ShaderFactory::ShaderNames::DiffusePerVertex), m_lineWidth(1) {}
+    : Renderer(ShaderFactory::ShaderNames::kDiffusePerVertex), m_lineWidth(1) {}
 
 PerVertexLineRenderer::~PerVertexLineRenderer() {}
 

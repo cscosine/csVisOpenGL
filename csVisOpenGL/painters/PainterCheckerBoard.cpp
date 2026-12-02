@@ -16,11 +16,11 @@ void PainterCheckerBoard::initialize(ShaderFactory &shaderFactory,
                                      std::shared_ptr<QOpenGLExtraFunctions> const &glExtraFunctions) {
 
   m_blackSquares->initialize(shaderFactory, glExtraFunctions);
-  m_blackSquares->setUniformColor(Color::black);
+  m_blackSquares->setUniformColor(Color::kBlack);
   m_blackSquares->setTriangles(Eigen::Matrix3Xf());
 
   m_whiteSquares->initialize(shaderFactory, glExtraFunctions);
-  m_whiteSquares->setUniformColor(Color::white);
+  m_whiteSquares->setUniformColor(Color::kWhite);
   m_whiteSquares->setTriangles(Eigen::Matrix3Xf());
 
   m_axes->initialize(shaderFactory, glExtraFunctions);

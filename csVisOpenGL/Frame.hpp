@@ -35,7 +35,7 @@ class Frame : public QOpenGLWidget {
 
 public:
   Frame(QWidget *parent = nullptr);
-  virtual ~Frame();
+  ~Frame() override;
   // ------------- Visualizers
   void addVisualizer(std::shared_ptr<VisualizerInterface> const &visualizer);
 
@@ -50,9 +50,9 @@ private:
   void timerEvent(QTimerEvent *event) override;
 
   // ------------- GL methods
-  virtual void initializeGL() override;
-  virtual void paintGL() override;
-  virtual void resizeGL(int width, int height) override;
+  void initializeGL() override;
+  void paintGL() override;
+  void resizeGL(int width, int height) override;
 
   // ------------- Events
   bool event(QEvent *event) override;

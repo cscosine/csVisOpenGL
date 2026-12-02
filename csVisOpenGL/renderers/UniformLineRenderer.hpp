@@ -7,7 +7,7 @@ class UniformLineRenderer : public Renderer {
 
 public:
   UniformLineRenderer();
-  virtual ~UniformLineRenderer();
+  ~UniformLineRenderer() override;
 
   void setLineWidth(float lineWidth) { this->m_lineWidth = lineWidth; }
 
@@ -16,8 +16,8 @@ public:
   void setLines(const Eigen::Matrix3Xf &positions);
 
 private:
-  virtual void initializeConcrete() override;
-  virtual void drawConcrete(const Camera &camera, const Eigen::Matrix4f &m) override;
+  void initializeConcrete() override;
+  void drawConcrete(const Camera &camera, const Eigen::Matrix4f &m) override;
 
   GLfloat m_lineWidth;
 };

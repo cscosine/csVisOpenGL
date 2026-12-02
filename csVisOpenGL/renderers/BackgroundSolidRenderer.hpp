@@ -7,7 +7,7 @@ class BackgroundSolidRenderer : public Renderer {
 
 public:
   BackgroundSolidRenderer();
-  virtual ~BackgroundSolidRenderer() {}
+  ~BackgroundSolidRenderer() override {}
 
   void setColor(const Eigen::Vector4f &color);
   void setColor(const Eigen::Vector3f &color);
@@ -15,8 +15,8 @@ public:
   void setDefaultColor();
 
 private:
-  virtual void initializeConcrete() override;
-  virtual void drawConcrete(const Camera &camera, const Eigen::Matrix4f &m) override;
+  void initializeConcrete() override;
+  void drawConcrete(const Camera &camera, const Eigen::Matrix4f &m) override;
 
   Eigen::Vector4f m_color;
 };

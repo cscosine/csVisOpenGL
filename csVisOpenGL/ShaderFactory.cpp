@@ -59,14 +59,15 @@ QOpenGLShader *getOrCompileShader(std::map<QString, std::unique_ptr<QOpenGLShade
 } // namespace
 
 ShaderFactory::ShaderFactory() {
-  m_shaderProgramNames[ShaderNames::DiffuseUniform] =
+  m_shaderProgramNames[ShaderNames::kDiffuseUniform] =
       ShaderProgramNames(":/shaders/uniformColor.vp", ":/shaders/diffuse.fp");
-  m_shaderProgramNames[ShaderNames::DiffusePerVertex] =
+  m_shaderProgramNames[ShaderNames::kDiffusePerVertex] =
       ShaderProgramNames(":/shaders/vertexColor.vp", ":/shaders/diffuse.fp");
-  m_shaderProgramNames[ShaderNames::Mesh] = ShaderProgramNames(":/shaders/mesh.vp", ":/shaders/mesh.fp");
-  m_shaderProgramNames[ShaderNames::MeshColor] = ShaderProgramNames(":/shaders/meshColor.vp", ":/shaders/meshColor.fp");
-  m_shaderProgramNames[ShaderNames::Background] = ShaderProgramNames(":/shaders/bkg.vp", ":/shaders/bkg.fp");
-  m_shaderProgramNames[ShaderNames::Texture] = ShaderProgramNames(":/shaders/texture.vp", ":/shaders/texture.fp");
+  m_shaderProgramNames[ShaderNames::kMesh] = ShaderProgramNames(":/shaders/mesh.vp", ":/shaders/mesh.fp");
+  m_shaderProgramNames[ShaderNames::kMeshColor] =
+      ShaderProgramNames(":/shaders/meshColor.vp", ":/shaders/meshColor.fp");
+  m_shaderProgramNames[ShaderNames::kBackground] = ShaderProgramNames(":/shaders/bkg.vp", ":/shaders/bkg.fp");
+  m_shaderProgramNames[ShaderNames::kTexture] = ShaderProgramNames(":/shaders/texture.vp", ":/shaders/texture.fp");
 }
 
 ShaderFactory::~ShaderFactory() = default;

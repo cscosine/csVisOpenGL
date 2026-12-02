@@ -7,7 +7,7 @@ namespace csVisOpenGL {
 class UniformEllipsoidsRenderer3D : public Renderer {
 public:
   UniformEllipsoidsRenderer3D();
-  virtual ~UniformEllipsoidsRenderer3D();
+  ~UniformEllipsoidsRenderer3D() override;
 
   void setLineWidth(float lineWidth) { this->m_lineWidth = lineWidth; }
 
@@ -19,8 +19,8 @@ public:
   void setCovariances(const Eigen::Isometry3f &poses, const Eigen::Matrix3d &covariances, float nSigma);
 
 private:
-  virtual void initializeConcrete() override;
-  virtual void drawConcrete(const Camera &camera, const Eigen::Matrix4f &m) override;
+  void initializeConcrete() override;
+  void drawConcrete(const Camera &camera, const Eigen::Matrix4f &m) override;
 
   GLfloat m_lineWidth;
 
@@ -31,7 +31,7 @@ class UniformEllipsoidsRenderer2D : public Renderer {
 
 public:
   UniformEllipsoidsRenderer2D();
-  virtual ~UniformEllipsoidsRenderer2D();
+  ~UniformEllipsoidsRenderer2D() override;
 
   void setLineWidth(float lineWidth) { this->m_lineWidth = lineWidth; }
 
@@ -44,8 +44,8 @@ public:
   // void setCovariances(const std::vector<Pose2Dd> & poses, std::vector<Eigen::Matrix2d> & covariances, float nSigma);
 
 private:
-  virtual void initializeConcrete() override;
-  virtual void drawConcrete(const Camera &camera, const Eigen::Matrix4f &m) override;
+  void initializeConcrete() override;
+  void drawConcrete(const Camera &camera, const Eigen::Matrix4f &m) override;
 
   GLfloat m_lineWidth;
 

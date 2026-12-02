@@ -23,14 +23,14 @@ public:
 
 private:
   // Default speeds
-  static const float defaultMouseMoveSpeed;
-  static const float defaultKeyboardMoveSpeed;
-  static const float defaultKeyboardSpeedBoost;
-  static const float defaultRotateSpeed;
-  static const float defaultZoomSpeed;
-  static const float defaultMoveSmoothing;
-  static const float defaultRotateSmoothing;
-  static const float defaultZoomSmoothing;
+  static const float kDefaultMouseMoveSpeed;
+  static const float kDefaultKeyboardMoveSpeed;
+  static const float kDefaultKeyboardSpeedBoost;
+  static const float kDefaultRotateSpeed;
+  static const float kDefaultZoomSpeed;
+  static const float kDefaultMoveSmoothing;
+  static const float kDefaultRotateSmoothing;
+  static const float kDefaultZoomSmoothing;
 
   Camera m_camera;
 
@@ -83,7 +83,7 @@ private:
 
 public:
   OrbitCameraController();
-  virtual ~OrbitCameraController();
+  ~OrbitCameraController() override;
 
   // Controller interface
 public slots:

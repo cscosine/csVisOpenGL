@@ -7,7 +7,7 @@ namespace csVisOpenGL {
 class Camera {
 
 public:
-  static const float zNearDefault, zFarDefault;
+  static const float kZNearDefault, kZFarDefault;
 
   Camera();
   virtual ~Camera();

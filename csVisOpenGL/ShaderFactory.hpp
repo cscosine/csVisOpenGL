@@ -17,7 +17,7 @@ class Shader;
 
 class ShaderFactory {
 public:
-  enum ShaderNames { DiffuseUniform, DiffusePerVertex, Mesh, MeshColor, Background, Texture };
+  enum ShaderNames { kDiffuseUniform, kDiffusePerVertex, kMesh, kMeshColor, kBackground, kTexture };
 
 public:
   ShaderFactory();

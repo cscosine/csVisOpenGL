@@ -8,7 +8,8 @@
 
 namespace csVisOpenGL {
 
-static constexpr int N_COLS_BOX{6 * (3 * 2)};
+// the columns of a box: 6 faces of 2 triangles of 3 vertices
+constexpr Eigen::Index kColsPerBox{36};
 
 PainterBox::PainterBox() : m_renderer(new PerVertexMeshRenderer()) { resize(0); }
 
@@ -26,7 +27,7 @@ void PainterBox::draw(const Camera &camera) { m_renderer->draw(camera); }
 Eigen::Matrix3Xf PainterBox::createBoxTriangles(const double width, const double length, const double height) {
   // box with center in (x,y,z)=(0,0,0)
 
-  Eigen::Matrix3Xf ret(3, N_COLS_BOX);
+  Eigen::Matrix3Xf ret(3, kColsPerBox);
 
   const float X = static_cast<float>(width);
   const float Y = static_cast<float>(length);
@@ -98,13 +99,13 @@ int PainterBox::size() const { return m_size; }
 
 void PainterBox::insertBox(const int i, const Eigen::Matrix3Xf &box, const Eigen::Vector3f &color) {
   assert(i < m_size);
-  m_boxes.block(0, i * N_COLS_BOX, 3, N_COLS_BOX) = box;
-  m_colors.block(0, i * N_COLS_BOX, 3, N_COLS_BOX) = color.replicate(1, N_COLS_BOX);
+  m_boxes.block(0, i * kColsPerBox, 3, kColsPerBox) = box;
+  m_colors.block(0, i * kColsPerBox, 3, kColsPerBox) = color.replicate(1, kColsPerBox);
 }
 
 void PainterBox::resize(const int n) {
-  m_boxes = Eigen::Matrix3Xf(3, n * N_COLS_BOX);
-  m_colors = Eigen::Matrix3Xf(3, n * N_COLS_BOX);
+  m_boxes = Eigen::Matrix3Xf(3, n * kColsPerBox);
+  m_colors = Eigen::Matrix3Xf(3, n * kColsPerBox);
   m_size = n;
 }
 

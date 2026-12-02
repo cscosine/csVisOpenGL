@@ -5,11 +5,11 @@
 
 namespace csVisOpenGL {
 
-BackgroundSolidRenderer::BackgroundSolidRenderer() : Renderer(ShaderFactory::ShaderNames::Background) {
+BackgroundSolidRenderer::BackgroundSolidRenderer() : Renderer(ShaderFactory::ShaderNames::kBackground) {
   setDefaultColor();
 }
 
-void BackgroundSolidRenderer::setDefaultColor() { setColor(Color::white); }
+void BackgroundSolidRenderer::setDefaultColor() { setColor(Color::kWhite); }
 
 void BackgroundSolidRenderer::setColor(const Eigen::Vector4f &color) { this->m_color = color; }
 

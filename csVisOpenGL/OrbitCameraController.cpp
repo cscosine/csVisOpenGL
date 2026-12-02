@@ -11,25 +11,26 @@
 namespace csVisOpenGL {
 
 namespace {
-constexpr float pi = static_cast<float>(M_PI);
-constexpr float twoPi = 2.0F * pi;
+constexpr float kPi = static_cast<float>(EIGEN_PI);
+constexpr float kTwoPi = 2.0F * kPi;
 } // namespace
 
-const float OrbitCameraController::defaultMouseMoveSpeed = 0.0015f;
-const float OrbitCameraController::defaultKeyboardMoveSpeed = 0.15f;
-const float OrbitCameraController::defaultKeyboardSpeedBoost = 4.0f;
-const float OrbitCameraController::defaultRotateSpeed = 0.005f;
-const float OrbitCameraController::defaultZoomSpeed = 0.005f;
-const float OrbitCameraController::defaultMoveSmoothing = 0.2f;
-const float OrbitCameraController::defaultRotateSmoothing = 0.2f;
-const float OrbitCameraController::defaultZoomSmoothing = 0.2f;
+const float OrbitCameraController::kDefaultMouseMoveSpeed = 0.0015f;
+const float OrbitCameraController::kDefaultKeyboardMoveSpeed = 0.15f;
+const float OrbitCameraController::kDefaultKeyboardSpeedBoost = 4.0f;
+const float OrbitCameraController::kDefaultRotateSpeed = 0.005f;
+const float OrbitCameraController::kDefaultZoomSpeed = 0.005f;
+const float OrbitCameraController::kDefaultMoveSmoothing = 0.2f;
+const float OrbitCameraController::kDefaultRotateSmoothing = 0.2f;
+const float OrbitCameraController::kDefaultZoomSmoothing = 0.2f;
 
 OrbitCameraController::OrbitCameraController()
-    : FrameSlotsInterface(), m_camera(), m_mouseMoveSpeed(defaultMouseMoveSpeed),
-      m_keyboardMoveSpeed(defaultKeyboardMoveSpeed), m_moveSpeedScale(1),
-      m_keyboardSpeedBoost(defaultKeyboardSpeedBoost), m_rotateSpeed(defaultRotateSpeed), m_zoomSpeed(defaultZoomSpeed),
-      m_zoomSpeedScale(1), m_moveSmoothing(defaultMoveSmoothing), m_rotateSmoothing(defaultRotateSmoothing),
-      m_zoomSmoothing(defaultZoomSmoothing), m_pivotPos(m_camera.getPose().translation()), m_pivotPosDest(m_pivotPos),
+    : FrameSlotsInterface(), m_camera(), m_mouseMoveSpeed(kDefaultMouseMoveSpeed),
+      m_keyboardMoveSpeed(kDefaultKeyboardMoveSpeed), m_moveSpeedScale(1),
+      m_keyboardSpeedBoost(kDefaultKeyboardSpeedBoost), m_rotateSpeed(kDefaultRotateSpeed),
+      m_zoomSpeed(kDefaultZoomSpeed), m_zoomSpeedScale(1), m_moveSmoothing(kDefaultMoveSmoothing),
+      m_rotateSmoothing(kDefaultRotateSmoothing), m_zoomSmoothing(kDefaultZoomSmoothing),
+      m_pivotPos(m_camera.getPose().translation()), m_pivotPosDest(m_pivotPos),
       m_ypr(m_camera.getPose().linear().canonicalEulerAngles(2, 1, 0)),
       m_yprDest(m_camera.getPose().linear().canonicalEulerAngles(2, 1, 0)), m_radius(0), m_radiusDest(m_radius),
       m_scale(m_camera.getScale()), m_scaleDest(m_camera.getScale()), m_dPivotPos(Eigen::Vector3f::Zero()),
@@ -150,9 +151,9 @@ void OrbitCameraController::resetDestinations() {
 
 void OrbitCameraController::onPaintGL() {
   // Get time since last paint
-  auto t_now = std::chrono::steady_clock::now();
-  float const dT = std::chrono::duration<float>(t_now - m_lastRenderTime).count();
-  m_lastRenderTime = t_now;
+  auto tNow = std::chrono::steady_clock::now();
+  float const dT = std::chrono::duration<float>(tNow - m_lastRenderTime).count();
+  m_lastRenderTime = tNow;
 
   // Keyboard input
   float speedBoost = 1;
@@ -201,17 +202,17 @@ void OrbitCameraController::onPaintGL() {
   m_yprDest += m_dYpr;
 
   for (int i = 0; i < 3; i++) {
-    while (m_ypr(i) - m_yprDest(i) < -pi)
-      m_yprDest(i) -= twoPi;
-    while (m_ypr(i) - m_yprDest(i) >= pi)
-      m_yprDest(i) += twoPi;
+    while (m_ypr(i) - m_yprDest(i) < -kPi)
+      m_yprDest(i) -= kTwoPi;
+    while (m_ypr(i) - m_yprDest(i) >= kPi)
+      m_yprDest(i) += kTwoPi;
   }
   Eigen::Vector3f diff = m_yprDest - m_ypr;
   for (int i = 0; i < 3; i++) {
-    if (diff(i) < -pi)
-      diff(i) = twoPi + diff(i);
-    if (diff(i) >= pi)
-      diff(i) = twoPi - diff(i);
+    if (diff(i) < -kPi)
+      diff(i) = kTwoPi + diff(i);
+    if (diff(i) >= kPi)
+      diff(i) = kTwoPi - diff(i);
   }
   m_ypr += diff * m_rotateSmoothing;
   normalizeYpr(m_ypr);
@@ -222,16 +223,16 @@ void OrbitCameraController::onPaintGL() {
   // Update pose
   Eigen::Isometry3f pose = m_camera.getPose();
   pose.linear() = R;
-  pose.translation() = m_pivotPos - (R.col(0) * m_radius * (m_camera.isPerspective() ? 1 : 0));
+  pose.translation() = m_pivotPos - (R.col(0) * m_radius * (m_camera.isPerspective() ? 1.0F : 0.0F));
   for (int i = 0; i < 3; i++) {
     if (pose.translation()(i) < m_minPos(i)) {
       pose.translation()(i) = m_minPos(i);
-      m_pivotPos(i) = pose.translation()(i) + (R.col(0)(i) * m_radius * (m_camera.isPerspective() ? 1 : 0));
+      m_pivotPos(i) = pose.translation()(i) + (R.col(0)(i) * m_radius * (m_camera.isPerspective() ? 1.0F : 0.0F));
       m_pivotPosDest(i) = m_pivotPos(i);
     }
     if (pose.translation()(i) > m_maxPos(i)) {
       pose.translation()(i) = m_maxPos(i);
-      m_pivotPos(i) = pose.translation()(i) + (R.col(0)(i) * m_radius * (m_camera.isPerspective() ? 1 : 0));
+      m_pivotPos(i) = pose.translation()(i) + (R.col(0)(i) * m_radius * (m_camera.isPerspective() ? 1.0F : 0.0F));
       m_pivotPosDest(i) = m_pivotPos(i);
     }
   }
@@ -254,9 +255,9 @@ void OrbitCameraController::normalizeYpr(Eigen::Vector3f &ypr) const {
   // [0..2pi[
   for (int i = 0; i < 3; i++) {
     while (ypr(i) < 0)
-      ypr(i) += twoPi;
-    while (ypr(i) >= twoPi)
-      ypr(i) -= twoPi;
+      ypr(i) += kTwoPi;
+    while (ypr(i) >= kTwoPi)
+      ypr(i) -= kTwoPi;
   }
 }
 
@@ -267,7 +268,7 @@ void OrbitCameraController::setPivotPosition(const Eigen::Vector3f &position, bo
   if (!smooth) {
     m_pivotPos = m_pivotPosDest;
     Eigen::Isometry3f pose = m_camera.getPose();
-    pose.translation() = m_pivotPos - (m_camera.forward() * m_radius * (m_camera.isPerspective() ? 1 : 0));
+    pose.translation() = m_pivotPos - (m_camera.forward() * m_radius * (m_camera.isPerspective() ? 1.0F : 0.0F));
 
     setCameraPose(pose);
   }
@@ -306,7 +307,7 @@ void OrbitCameraController::setRadius(float r, bool smooth) {
   if (!smooth) {
     m_radius = m_radiusDest;
     auto pose = m_camera.getPose();
-    pose.translation() = m_pivotPos - (m_camera.forward() * m_radius * (m_camera.isPerspective() ? 1 : 0));
+    pose.translation() = m_pivotPos - (m_camera.forward() * m_radius * (m_camera.isPerspective() ? 1.0F : 0.0F));
 
     setCameraPose(pose);
   }

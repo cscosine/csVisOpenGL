@@ -7,7 +7,7 @@
 namespace csVisOpenGL {
 
 UniformPointRenderer::UniformPointRenderer()
-    : Renderer(ShaderFactory::ShaderNames::DiffuseUniform), m_pointSize(1), m_smoothPoints(false) {}
+    : Renderer(ShaderFactory::ShaderNames::kDiffuseUniform), m_pointSize(1), m_smoothPoints(false) {}
 
 UniformPointRenderer::~UniformPointRenderer() {}
 

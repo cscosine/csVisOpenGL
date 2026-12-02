@@ -8,7 +8,7 @@
 namespace csVisOpenGL {
 
 PerVertexMeshRenderer::PerVertexMeshRenderer()
-    : Renderer(ShaderFactory::ShaderNames::DiffusePerVertex), m_cull(false) {}
+    : Renderer(ShaderFactory::ShaderNames::kDiffusePerVertex), m_cull(false) {}
 
 PerVertexMeshRenderer::~PerVertexMeshRenderer() {}
 

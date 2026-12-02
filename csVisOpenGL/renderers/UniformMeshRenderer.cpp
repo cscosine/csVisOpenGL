@@ -6,7 +6,7 @@
 
 namespace csVisOpenGL {
 
-UniformMeshRenderer::UniformMeshRenderer() : Renderer(ShaderFactory::ShaderNames::DiffuseUniform), m_cull(false) {}
+UniformMeshRenderer::UniformMeshRenderer() : Renderer(ShaderFactory::ShaderNames::kDiffuseUniform), m_cull(false) {}
 
 UniformMeshRenderer::~UniformMeshRenderer() {}
 

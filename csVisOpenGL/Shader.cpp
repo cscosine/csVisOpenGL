@@ -7,7 +7,7 @@ Shader::Shader(QOpenGLShader *vertexShader, QOpenGLShader *fragmentShader) {
   m_shaderProgram.addShader(vertexShader);
   m_shaderProgram.addShader(fragmentShader);
   if (!m_shaderProgram.link()) {
-    std::cerr << "Program link error: " << m_shaderProgram.log().toStdString() << std::endl;
+    std::cerr << "Program link error: " << m_shaderProgram.log().toStdString() << '\n';
     // TODO(sc): manage errors here.. maybe a static member that can return null / expected is better
   }
   m_shaderProgram.release();

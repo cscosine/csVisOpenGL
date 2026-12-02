@@ -19,31 +19,31 @@
 class TestcsVisOpenGL : public csVisOpenGL::VisualizerInterface {
   csVisOpenGL::TexturesManager m_texturesManager;
 
-  csVisOpenGL::UniformPointRenderer uniformPointRenderer;
-  csVisOpenGL::PerVertexPointRenderer perVertexPointRenderer;
-  csVisOpenGL::UniformLineRenderer uniformLineRenderer;
-  csVisOpenGL::PerVertexLineRenderer perVertexLineRenderer;
+  csVisOpenGL::UniformPointRenderer m_uniformPointRenderer;
+  csVisOpenGL::PerVertexPointRenderer m_perVertexPointRenderer;
+  csVisOpenGL::UniformLineRenderer m_uniformLineRenderer;
+  csVisOpenGL::PerVertexLineRenderer m_perVertexLineRenderer;
 
-  csVisOpenGL::UniformMeshRenderer uniformMeshRenderer;
-  csVisOpenGL::PerVertexMeshRenderer perVertexMeshRendered;
+  csVisOpenGL::UniformMeshRenderer m_uniformMeshRenderer;
+  csVisOpenGL::PerVertexMeshRenderer m_perVertexMeshRendered;
 
-  csVisOpenGL::MeshRenderer meshRenderer;
-  csVisOpenGL::MeshColorRenderer meshColorRenderer;
+  csVisOpenGL::MeshRenderer m_meshRenderer;
+  csVisOpenGL::MeshColorRenderer m_meshColorRenderer;
 
-  csVisOpenGL::PainterAxes axes;
-  csVisOpenGL::PainterGrid grid;
+  csVisOpenGL::PainterAxes m_axes;
+  csVisOpenGL::PainterGrid m_grid;
 
-  csVisOpenGL::BackgroundRenderer bkgRenderer;
-  csVisOpenGL::BackgroundSolidRenderer bkgSolidRenderer;
+  csVisOpenGL::BackgroundRenderer m_bkgRenderer;
+  csVisOpenGL::BackgroundSolidRenderer m_bkgSolidRenderer;
 
-  csVisOpenGL::UniformEllipsoidsRenderer3D unifEllipsRenderer3d;
-  csVisOpenGL::UniformEllipsoidsRenderer2D unifEllipsRenderer2d;
+  csVisOpenGL::UniformEllipsoidsRenderer3D m_unifEllipsRenderer3d;
+  csVisOpenGL::UniformEllipsoidsRenderer2D m_unifEllipsRenderer2d;
 
-  csVisOpenGL::SingleTextureRenderer singleTextureRenderer;
+  csVisOpenGL::SingleTextureRenderer m_singleTextureRenderer;
 
 public:
   TestcsVisOpenGL();
-  virtual ~TestcsVisOpenGL();
+  ~TestcsVisOpenGL() override;
 
   void initialize(csVisOpenGL::ShaderFactory &shaderFactory,
                   std::shared_ptr<QOpenGLExtraFunctions> const &glExtraFunctions) override;

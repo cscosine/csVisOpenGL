@@ -62,16 +62,16 @@ void PainterCameras::setPose(const Eigen::Isometry3f &p, float sizex, float size
 }
 
 void PainterCameras::setPoses(const std::vector<Eigen::Isometry3f> &ps, float sizex, float sizey, float sizez) {
-  Eigen::Matrix3Xf all_lines = Eigen::Matrix3Xf::Zero(3, m_baselines.cols() * static_cast<Eigen::Index>(ps.size()));
+  Eigen::Matrix3Xf allLines = Eigen::Matrix3Xf::Zero(3, m_baselines.cols() * static_cast<Eigen::Index>(ps.size()));
 
   for (std::size_t i = 0; i < ps.size(); i++) {
     const auto &p = ps[i];
 
-    all_lines.block(0, m_baselines.cols() * static_cast<Eigen::Index>(i), 3, m_baselines.cols()) =
+    allLines.block(0, m_baselines.cols() * static_cast<Eigen::Index>(i), 3, m_baselines.cols()) =
         p * Eigen::Vector3f(sizex, sizey, sizez).asDiagonal() * m_baselines;
   }
 
-  m_renderer->setLines(all_lines);
+  m_renderer->setLines(allLines);
 }
 
 } // namespace csVisOpenGL

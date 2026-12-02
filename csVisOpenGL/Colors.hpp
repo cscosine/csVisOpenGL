@@ -4,68 +4,68 @@
 
 namespace csVisOpenGL {
 struct Color {
-  static const Eigen::Vector4f red;
-  static const Eigen::Vector4f pink;
-  static const Eigen::Vector4f purple;
-  static const Eigen::Vector4f deepPurple;
-  static const Eigen::Vector4f indigo;
-  static const Eigen::Vector4f blue;
-  static const Eigen::Vector4f lightBlue;
-  static const Eigen::Vector4f cyan;
-  static const Eigen::Vector4f teal;
-  static const Eigen::Vector4f green;
-  static const Eigen::Vector4f lightGreen;
-  static const Eigen::Vector4f lime;
-  static const Eigen::Vector4f yellow;
-  static const Eigen::Vector4f amber;
-  static const Eigen::Vector4f orange;
-  static const Eigen::Vector4f deepOrange;
+  static const Eigen::Vector4f kRed;
+  static const Eigen::Vector4f kPink;
+  static const Eigen::Vector4f kPurple;
+  static const Eigen::Vector4f kDeepPurple;
+  static const Eigen::Vector4f kIndigo;
+  static const Eigen::Vector4f kBlue;
+  static const Eigen::Vector4f kLightBlue;
+  static const Eigen::Vector4f kCyan;
+  static const Eigen::Vector4f kTeal;
+  static const Eigen::Vector4f kGreen;
+  static const Eigen::Vector4f kLightGreen;
+  static const Eigen::Vector4f kLime;
+  static const Eigen::Vector4f kYellow;
+  static const Eigen::Vector4f kAmber;
+  static const Eigen::Vector4f kOrange;
+  static const Eigen::Vector4f kDeepOrange;
 
-  static const Eigen::Vector4f white;
-  static const Eigen::Vector4f black;
+  static const Eigen::Vector4f kWhite;
+  static const Eigen::Vector4f kBlack;
 
-  static const Eigen::Vector4f palette[16];
+  static const Eigen::Vector4f kPalette[16];
 };
 
 struct ColorLight {
-  static const Eigen::Vector4f red;
-  static const Eigen::Vector4f pink;
-  static const Eigen::Vector4f purple;
-  static const Eigen::Vector4f deepPurple;
-  static const Eigen::Vector4f indigo;
-  static const Eigen::Vector4f blue;
-  static const Eigen::Vector4f lightBlue;
-  static const Eigen::Vector4f cyan;
-  static const Eigen::Vector4f teal;
-  static const Eigen::Vector4f green;
-  static const Eigen::Vector4f lightGreen;
-  static const Eigen::Vector4f lime;
-  static const Eigen::Vector4f yellow;
-  static const Eigen::Vector4f amber;
-  static const Eigen::Vector4f orange;
-  static const Eigen::Vector4f deepOrange;
+  static const Eigen::Vector4f kRed;
+  static const Eigen::Vector4f kPink;
+  static const Eigen::Vector4f kPurple;
+  static const Eigen::Vector4f kDeepPurple;
+  static const Eigen::Vector4f kIndigo;
+  static const Eigen::Vector4f kBlue;
+  static const Eigen::Vector4f kLightBlue;
+  static const Eigen::Vector4f kCyan;
+  static const Eigen::Vector4f kTeal;
+  static const Eigen::Vector4f kGreen;
+  static const Eigen::Vector4f kLightGreen;
+  static const Eigen::Vector4f kLime;
+  static const Eigen::Vector4f kYellow;
+  static const Eigen::Vector4f kAmber;
+  static const Eigen::Vector4f kOrange;
+  static const Eigen::Vector4f kDeepOrange;
 
-  static const Eigen::Vector4f palette[16];
+  static const Eigen::Vector4f kPalette[16];
 };
 
 struct ColorDark {
-  static const Eigen::Vector4f red;
-  static const Eigen::Vector4f pink;
-  static const Eigen::Vector4f purple;
-  static const Eigen::Vector4f deepPurple;
-  static const Eigen::Vector4f indigo;
-  static const Eigen::Vector4f blue;
-  static const Eigen::Vector4f lightBlue;
-  static const Eigen::Vector4f cyan;
-  static const Eigen::Vector4f teal;
-  static const Eigen::Vector4f green;
-  static const Eigen::Vector4f lightGreen;
-  static const Eigen::Vector4f lime;
-  static const Eigen::Vector4f yellow;
-  static const Eigen::Vector4f amber;
-  static const Eigen::Vector4f orange;
-  static const Eigen::Vector4f deepOrange;
+  static const Eigen::Vector4f kRed;
+  static const Eigen::Vector4f kPink;
+  static const Eigen::Vector4f kPurple;
+  static const Eigen::Vector4f kDeepPurple;
+  static const Eigen::Vector4f kIndigo;
+  static const Eigen::Vector4f kBlue;
+  static const Eigen::Vector4f kLightBlue;
+  static const Eigen::Vector4f kCyan;
+  static const Eigen::Vector4f kTeal;
+  static const Eigen::Vector4f kGreen;
+  static const Eigen::Vector4f kLightGreen;
+  static const Eigen::Vector4f kLime;
+  static const Eigen::Vector4f kYellow;
+  static const Eigen::Vector4f kAmber;
+  static const Eigen::Vector4f kOrange;
+  static const Eigen::Vector4f kDeepOrange;
 
-  static const Eigen::Vector4f palette[16];
+  static const Eigen::Vector4f kPalette[16];
 };
 } // namespace csVisOpenGL

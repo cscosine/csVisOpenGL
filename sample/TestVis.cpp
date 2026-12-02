@@ -3,11 +3,11 @@
 #include <csVisOpenGL/Camera.hpp>
 #include <csVisOpenGL/Colors.hpp>
 
+#include <cmath>
 #include <iostream>
-#include <math.h>
 
 TestcsVisOpenGL::TestcsVisOpenGL() : csVisOpenGL::VisualizerInterface(), bkgSolid(false) {}
-TestcsVisOpenGL::~TestcsVisOpenGL() { std::cout << "~TestcsVisOpenGL" << std::endl; }
+TestcsVisOpenGL::~TestcsVisOpenGL() { std::cout << "~TestcsVisOpenGL\n"; }
 
 void TestcsVisOpenGL::initialize(csVisOpenGL::ShaderFactory &shaderFactory,
                                  std::shared_ptr<QOpenGLExtraFunctions> const &glExtraFunctions) {
@@ -17,7 +17,7 @@ void TestcsVisOpenGL::initialize(csVisOpenGL::ShaderFactory &shaderFactory,
     img.fill(Qt::red);
 
     auto tid = m_texturesManager.uploadTexture(img);
-    singleTextureRenderer.initialize(shaderFactory, glExtraFunctions);
+    m_singleTextureRenderer.initialize(shaderFactory, glExtraFunctions);
     csVisOpenGL::SingleTextureRenderer::Matrix3x4f vectCoords;
     vectCoords.col(0) = Eigen::Vector3f(4 + 0, 4 + 0, 0);
     vectCoords.col(1) = Eigen::Vector3f(4 + 2, 4 + 0, 1);
@@ -28,46 +28,46 @@ void TestcsVisOpenGL::initialize(csVisOpenGL::ShaderFactory &shaderFactory,
     texCoords.col(1) = Eigen::Vector2f(1, 0);
     texCoords.col(2) = Eigen::Vector2f(1, 1);
     texCoords.col(3) = Eigen::Vector2f(0, 1);
-    singleTextureRenderer.setTexture(tid, vectCoords, texCoords,
-                                     csVisOpenGL::SingleTextureRenderer::TextureInterpolation::Linear);
+    m_singleTextureRenderer.setTexture(tid, vectCoords, texCoords,
+                                       csVisOpenGL::SingleTextureRenderer::TextureInterpolation::kLinear);
   }
 
-  bkgRenderer.initialize(shaderFactory, glExtraFunctions);
+  m_bkgRenderer.initialize(shaderFactory, glExtraFunctions);
 
-  bkgSolidRenderer.setColor(Eigen::Vector3f(123 / 255.0f, 72 / 255.0f, 48 / 255.0f));
-  bkgSolidRenderer.initialize(shaderFactory, glExtraFunctions);
-  uniformPointRenderer.initialize(shaderFactory, glExtraFunctions);
-  perVertexPointRenderer.initialize(shaderFactory, glExtraFunctions);
-  uniformLineRenderer.initialize(shaderFactory, glExtraFunctions);
-  perVertexLineRenderer.initialize(shaderFactory, glExtraFunctions);
+  m_bkgSolidRenderer.setColor(Eigen::Vector3f(123 / 255.0f, 72 / 255.0f, 48 / 255.0f));
+  m_bkgSolidRenderer.initialize(shaderFactory, glExtraFunctions);
+  m_uniformPointRenderer.initialize(shaderFactory, glExtraFunctions);
+  m_perVertexPointRenderer.initialize(shaderFactory, glExtraFunctions);
+  m_uniformLineRenderer.initialize(shaderFactory, glExtraFunctions);
+  m_perVertexLineRenderer.initialize(shaderFactory, glExtraFunctions);
 
   {
     Eigen::Matrix3Xf points = Eigen::Matrix3Xf::Random(3, 512);
     points.colwise().normalize();
-    uniformPointRenderer.setPoints(points);
-    uniformPointRenderer.setPointSize(5);
-    uniformPointRenderer.setSmoothPoints(true);
-    uniformPointRenderer.setUniformColor(Eigen::Vector3f(Eigen::Vector3f::UnitX()));
+    m_uniformPointRenderer.setPoints(points);
+    m_uniformPointRenderer.setPointSize(5);
+    m_uniformPointRenderer.setSmoothPoints(true);
+    m_uniformPointRenderer.setUniformColor(Eigen::Vector3f(Eigen::Vector3f::UnitX()));
   }
 
   {
     Eigen::Matrix3Xf pointsV = Eigen::Matrix3Xf::Random(3, 512) * 2;
     Eigen::Matrix3Xf colorsV = Eigen::Matrix3Xf::Random(3, 512) / 2;
     colorsV.colwise() += Eigen::Vector3f::Constant(0.5f);
-    perVertexPointRenderer.setPoints(pointsV, colorsV);
-    perVertexPointRenderer.setPointSize(2);
-    perVertexPointRenderer.setSmoothPoints(true);
+    m_perVertexPointRenderer.setPoints(pointsV, colorsV);
+    m_perVertexPointRenderer.setPointSize(2);
+    m_perVertexPointRenderer.setSmoothPoints(true);
   }
 
   {
     Eigen::Matrix3Xf points = Eigen::Matrix3Xf::Random(3, 128);
     points.colwise().normalize();
     points /= 2;
-    uniformLineRenderer.setLines(points);
-    uniformLineRenderer.setLineWidth(4);
+    m_uniformLineRenderer.setLines(points);
+    m_uniformLineRenderer.setLineWidth(4);
     Eigen::Vector4f c = Eigen::Vector4f::Random() / 2 + Eigen::Vector4f::Constant(0.5f);
     c.w() = 0.5f;
-    uniformLineRenderer.setUniformColor(c);
+    m_uniformLineRenderer.setUniformColor(c);
   }
 
   {
@@ -76,15 +76,15 @@ void TestcsVisOpenGL::initialize(csVisOpenGL::ShaderFactory &shaderFactory,
     pointsV *= 4;
     Eigen::Matrix3Xf colorsV = Eigen::Matrix3Xf::Random(3, 128) / 2;
     colorsV.colwise() += Eigen::Vector3f::Constant(0.5f);
-    perVertexLineRenderer.setLines(pointsV, colorsV);
-    perVertexLineRenderer.setLineWidth(1);
+    m_perVertexLineRenderer.setLines(pointsV, colorsV);
+    m_perVertexLineRenderer.setLineWidth(1);
   }
 
-  axes.initialize(shaderFactory, glExtraFunctions);
-  axes.setPose(Eigen::Isometry3f::Identity(), 1.0f);
-  grid.initialize(shaderFactory, glExtraFunctions);
+  m_axes.initialize(shaderFactory, glExtraFunctions);
+  m_axes.setPose(Eigen::Isometry3f::Identity(), 1.0f);
+  m_grid.initialize(shaderFactory, glExtraFunctions);
 
-  uniformMeshRenderer.initialize(shaderFactory, glExtraFunctions);
+  m_uniformMeshRenderer.initialize(shaderFactory, glExtraFunctions);
   {
     Eigen::Matrix3Xf triangles(3, 6);
     float const d = 0.5F;
@@ -95,13 +95,13 @@ void TestcsVisOpenGL::initialize(csVisOpenGL::ShaderFactory &shaderFactory,
     triangles.col(4) = Eigen::Vector3f(-d, +d, 0);
     triangles.col(5) = triangles.col(0);
 
-    uniformMeshRenderer.setTriangles(triangles);
-    auto c = csVisOpenGL::Color::cyan;
+    m_uniformMeshRenderer.setTriangles(triangles);
+    auto c = csVisOpenGL::Color::kCyan;
     c.w() = 0.5;
-    uniformMeshRenderer.setUniformColor(c);
+    m_uniformMeshRenderer.setUniformColor(c);
   }
 
-  perVertexMeshRendered.initialize(shaderFactory, glExtraFunctions);
+  m_perVertexMeshRendered.initialize(shaderFactory, glExtraFunctions);
   {
     Eigen::Matrix3Xf triangles(3, 6);
     Eigen::Matrix3Xf colors(3, 6);
@@ -114,18 +114,18 @@ void TestcsVisOpenGL::initialize(csVisOpenGL::ShaderFactory &shaderFactory,
     triangles.col(4) = Eigen::Vector3f(-d, +d, z);
     triangles.col(5) = triangles.col(0);
 
-    colors.col(0) = csVisOpenGL::Color::red.head<3>();
-    colors.col(1) = csVisOpenGL::Color::green.head<3>();
-    colors.col(2) = csVisOpenGL::Color::blue.head<3>();
+    colors.col(0) = csVisOpenGL::Color::kRed.head<3>();
+    colors.col(1) = csVisOpenGL::Color::kGreen.head<3>();
+    colors.col(2) = csVisOpenGL::Color::kBlue.head<3>();
     colors.col(3) = colors.col(2);
-    colors.col(4) = csVisOpenGL::Color::yellow.head<3>();
+    colors.col(4) = csVisOpenGL::Color::kYellow.head<3>();
     colors.col(5) = colors.col(0);
 
-    perVertexMeshRendered.setTriangles(triangles, colors);
+    m_perVertexMeshRendered.setTriangles(triangles, colors);
   }
 
   //
-  meshRenderer.initialize(shaderFactory, glExtraFunctions);
+  m_meshRenderer.initialize(shaderFactory, glExtraFunctions);
   {
     Eigen::Matrix3Xf triangles(3, 6);
     Eigen::Matrix3Xf normals(3, 6);
@@ -146,17 +146,17 @@ void TestcsVisOpenGL::initialize(csVisOpenGL::ShaderFactory &shaderFactory,
     triangles.col(4) = Eigen::Vector3f(-d, +d, z);
     triangles.col(5) = triangles.col(0);
 
-    meshRenderer.setTriangles(triangles, normals);
-    auto c = csVisOpenGL::Color::deepPurple;
+    m_meshRenderer.setTriangles(triangles, normals);
+    auto c = csVisOpenGL::Color::kDeepPurple;
     c.w() = 1.0f;
-    meshRenderer.setCullFaceEnabled(false);
-    meshRenderer.setUniformColor(c);
-    meshRenderer.setMaterialShininess(10.0f);
-    meshRenderer.setMaterialSpecularIntensity(0.4f);
+    m_meshRenderer.setCullFaceEnabled(false);
+    m_meshRenderer.setUniformColor(c);
+    m_meshRenderer.setMaterialShininess(10.0f);
+    m_meshRenderer.setMaterialSpecularIntensity(0.4f);
   }
 
   //
-  meshColorRenderer.initialize(shaderFactory, glExtraFunctions);
+  m_meshColorRenderer.initialize(shaderFactory, glExtraFunctions);
   {
     Eigen::Matrix3Xf triangles(3, 6);
     Eigen::Matrix3Xf normals(3, 6);
@@ -177,20 +177,20 @@ void TestcsVisOpenGL::initialize(csVisOpenGL::ShaderFactory &shaderFactory,
     normals.col(4) = Eigen::Vector3f::UnitZ();
     normals.col(5) = Eigen::Vector3f::UnitZ();
 
-    colors.col(0) = csVisOpenGL::Color::red.head<3>();
-    colors.col(1) = csVisOpenGL::Color::green.head<3>();
-    colors.col(2) = csVisOpenGL::Color::blue.head<3>();
+    colors.col(0) = csVisOpenGL::Color::kRed.head<3>();
+    colors.col(1) = csVisOpenGL::Color::kGreen.head<3>();
+    colors.col(2) = csVisOpenGL::Color::kBlue.head<3>();
     colors.col(3) = colors.col(2);
-    colors.col(4) = csVisOpenGL::Color::yellow.head<3>();
+    colors.col(4) = csVisOpenGL::Color::kYellow.head<3>();
     colors.col(5) = colors.col(0);
 
-    meshColorRenderer.setTriangles(triangles, normals, colors);
-    meshColorRenderer.setMaterialShininess(10.0f);
-    meshColorRenderer.setMaterialSpecularIntensity(0.4f);
+    m_meshColorRenderer.setTriangles(triangles, normals, colors);
+    m_meshColorRenderer.setMaterialShininess(10.0f);
+    m_meshColorRenderer.setMaterialSpecularIntensity(0.4f);
   }
   {
-    unifEllipsRenderer3d.initialize(shaderFactory, glExtraFunctions);
-    unifEllipsRenderer3d.setUniformColor(csVisOpenGL::Color::indigo);
+    m_unifEllipsRenderer3d.initialize(shaderFactory, glExtraFunctions);
+    m_unifEllipsRenderer3d.setUniformColor(csVisOpenGL::Color::kIndigo);
     std::vector<Eigen::Isometry3f> poses;
     std::vector<Eigen::Matrix3d> covs;
 
@@ -205,14 +205,15 @@ void TestcsVisOpenGL::initialize(csVisOpenGL::ShaderFactory &shaderFactory,
     // x=2, y=z=1, but 45deg rotated and in 5,5,2 position
     poses.push_back(Eigen::Isometry3f::Identity());
     poses.back().translation() = Eigen::Vector3f(5, 5, 2);
-    poses.back().linear() = Eigen::AngleAxisf(float(M_PI / 4), Eigen::Vector3f::UnitZ()).toRotationMatrix();
+    poses.back().linear() =
+        Eigen::AngleAxisf(static_cast<float>(EIGEN_PI / 4), Eigen::Vector3f::UnitZ()).toRotationMatrix();
     covs.push_back(Eigen::Vector3d(2, 1, 1).asDiagonal());
 
-    unifEllipsRenderer3d.setCovariances(poses, covs, 1.0);
+    m_unifEllipsRenderer3d.setCovariances(poses, covs, 1.0);
   }
   {
-    unifEllipsRenderer2d.initialize(shaderFactory, glExtraFunctions);
-    unifEllipsRenderer2d.setUniformColor(csVisOpenGL::Color::indigo);
+    m_unifEllipsRenderer2d.initialize(shaderFactory, glExtraFunctions);
+    m_unifEllipsRenderer2d.setUniformColor(csVisOpenGL::Color::kIndigo);
     std::vector<Eigen::Isometry3f> poses;
     std::vector<Eigen::Matrix2d> covs;
 
@@ -227,58 +228,59 @@ void TestcsVisOpenGL::initialize(csVisOpenGL::ShaderFactory &shaderFactory,
     // x=2, y=z=1, but 45deg rotated and in 5,5,2 position
     poses.push_back(Eigen::Isometry3f::Identity());
     poses.back().translation() = Eigen::Vector3f(-5, -5, 4);
-    poses.back().linear() = Eigen::AngleAxisf(float(M_PI / 4), Eigen::Vector3f::UnitZ()).toRotationMatrix();
+    poses.back().linear() =
+        Eigen::AngleAxisf(static_cast<float>(EIGEN_PI / 4), Eigen::Vector3f::UnitZ()).toRotationMatrix();
     covs.push_back(Eigen::Vector2d(2, 1).asDiagonal());
 
-    unifEllipsRenderer2d.setCovariances(poses, covs, 1.0);
+    m_unifEllipsRenderer2d.setCovariances(poses, covs, 1.0);
   }
 }
 
 void TestcsVisOpenGL::update(const csVisOpenGL::Camera &camera) {
-  auto &light0 = meshRenderer.getLight(0);
+  auto &light0 = m_meshRenderer.getLight(0);
   light0.enabled = true;
   light0.dir = (-(camera.up() / 4.0f) + (camera.left() / 4.0f) + camera.forward()).normalized();
   light0.color = Eigen::Vector3f::Ones() * 0.6f;
   light0.ambientCoefficient = 0.1f;
-  meshRenderer.updateLight(0);
+  m_meshRenderer.updateLight(0);
 
-  auto &light1 = meshRenderer.getLight(1);
+  auto &light1 = m_meshRenderer.getLight(1);
   light1.enabled = true;
   light1.dir = -(-(camera.up() / 4.0f) + (camera.left()) + camera.forward()).normalized();
   light1.color = Eigen::Vector3f::Ones() * 0.2f;
   light1.ambientCoefficient = 0;
   light1.specularEnabled = false;
-  meshRenderer.updateLight(1);
+  m_meshRenderer.updateLight(1);
 }
 
 void TestcsVisOpenGL::paintBackground(const csVisOpenGL::Camera &camera) {
   if (!bkgSolid)
-    bkgRenderer.draw(camera);
+    m_bkgRenderer.draw(camera);
   else
-    bkgSolidRenderer.draw(camera);
+    m_bkgSolidRenderer.draw(camera);
 }
 
 void TestcsVisOpenGL::paint(const csVisOpenGL::Camera &camera) {
 
-  uniformPointRenderer.draw(camera);
-  perVertexPointRenderer.draw(camera);
-  perVertexLineRenderer.draw(camera);
-  axes.draw(camera);
-  grid.draw(camera);
-  unifEllipsRenderer3d.draw(camera);
-  unifEllipsRenderer2d.draw(camera);
+  m_uniformPointRenderer.draw(camera);
+  m_perVertexPointRenderer.draw(camera);
+  m_perVertexLineRenderer.draw(camera);
+  m_axes.draw(camera);
+  m_grid.draw(camera);
+  m_unifEllipsRenderer3d.draw(camera);
+  m_unifEllipsRenderer2d.draw(camera);
 
-  meshRenderer.draw(camera);
+  m_meshRenderer.draw(camera);
 }
 
 void TestcsVisOpenGL::paintTransparent(const csVisOpenGL::Camera &camera) {
-  singleTextureRenderer.draw(camera);
+  m_singleTextureRenderer.draw(camera);
 
-  uniformLineRenderer.draw(camera);
+  m_uniformLineRenderer.draw(camera);
 
-  uniformMeshRenderer.draw(camera);
-  perVertexMeshRendered.draw(camera);
-  meshColorRenderer.draw(camera);
+  m_uniformMeshRenderer.draw(camera);
+  m_perVertexMeshRendered.draw(camera);
+  m_meshColorRenderer.draw(camera);
 }
 
 void TestcsVisOpenGL::paintQt(const csVisOpenGL::Camera &camera, QPainter &painter) {

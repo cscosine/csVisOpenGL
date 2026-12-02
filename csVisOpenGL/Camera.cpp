@@ -1,15 +1,14 @@
 #include <csVisOpenGL/Camera.hpp>
 
-#define _USE_MATH_DEFINES
-#include <math.h>
+#include <cmath>
 
 namespace csVisOpenGL {
 
-const float Camera::zNearDefault = 0.01f;
-const float Camera::zFarDefault = 1000.0f;
+const float Camera::kZNearDefault = 0.01f;
+const float Camera::kZFarDefault = 1000.0f;
 
 Camera::Camera()
-    : m_pose(Eigen::Isometry3f::Identity()), m_scale(1.0f), m_fov(45.0f), m_zNear(zNearDefault), m_zFar(zFarDefault),
+    : m_pose(Eigen::Isometry3f::Identity()), m_scale(1.0f), m_fov(45.0f), m_zNear(kZNearDefault), m_zFar(kZFarDefault),
       m_viewSize(Eigen::Vector2f::Constant(100)) {
   updateProjectionMatrix();
   updateViewMatrix();
@@ -54,7 +53,7 @@ void Camera::updateProjectionMatrix() {
   if (m_fov >= 0) {
     // Get frustum coordinates
     float const ratio = m_viewSize.x() / m_viewSize.y();
-    float const top = m_scale * m_zNear * tanf(m_fov * float(M_PI) / 180.0f * 0.5f);
+    float const top = m_scale * m_zNear * std::tan(m_fov * static_cast<float>(EIGEN_PI) / 180.0F * 0.5F);
     float const right = m_scale * top * ratio;
     float const bottom = -top;
     float const left = -right;

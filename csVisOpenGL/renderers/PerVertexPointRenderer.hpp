@@ -7,7 +7,7 @@ class PerVertexPointRenderer : public Renderer {
 
 public:
   PerVertexPointRenderer();
-  virtual ~PerVertexPointRenderer();
+  ~PerVertexPointRenderer() override;
 
   void setPointSize(float pointSize) { this->m_pointSize = pointSize; }
   void setSmoothPoints(bool set) { this->m_smoothPoints = set; }
@@ -20,8 +20,8 @@ public:
   void setColors(const Eigen::Matrix4Xf &colors);
 
 private:
-  virtual void initializeConcrete() override;
-  virtual void drawConcrete(const Camera &camera, const Eigen::Matrix4f &m) override;
+  void initializeConcrete() override;
+  void drawConcrete(const Camera &camera, const Eigen::Matrix4f &m) override;
 
   GLfloat m_pointSize;
   bool m_smoothPoints;

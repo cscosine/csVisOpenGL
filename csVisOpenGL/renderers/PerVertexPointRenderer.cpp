@@ -8,7 +8,7 @@
 namespace csVisOpenGL {
 
 PerVertexPointRenderer::PerVertexPointRenderer()
-    : Renderer(ShaderFactory::ShaderNames::DiffusePerVertex), m_pointSize(1), m_smoothPoints(false) {}
+    : Renderer(ShaderFactory::ShaderNames::kDiffusePerVertex), m_pointSize(1), m_smoothPoints(false) {}
 
 PerVertexPointRenderer::~PerVertexPointRenderer() {}
 

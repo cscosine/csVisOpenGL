@@ -8,7 +8,7 @@
 
 namespace csVisOpenGL {
 
-SingleTextureRenderer::SingleTextureRenderer() : Renderer(ShaderFactory::ShaderNames::Texture), m_texid(noTexture) {}
+SingleTextureRenderer::SingleTextureRenderer() : Renderer(ShaderFactory::ShaderNames::kTexture), m_texid(kNoTexture) {}
 
 void SingleTextureRenderer::initializeConcrete() { setUniformColor(Eigen::Vector4f::Ones().eval()); }
 
@@ -29,7 +29,7 @@ void SingleTextureRenderer::setUniformColor(const Eigen::Vector3f &color) {
 }
 
 void SingleTextureRenderer::drawConcrete(const Camera & /*camera*/, const Eigen::Matrix4f & /*m*/) {
-  if (m_texid != noTexture) {
+  if (m_texid != kNoTexture) {
 
     getShader().bind();
 
@@ -59,9 +59,9 @@ void SingleTextureRenderer::setTexture(GLuint texid, const Matrix3x4f &vertex, c
 
   GLint mode = GL_LINEAR;
 
-  if (ti == TextureInterpolation::Linear) {
+  if (ti == TextureInterpolation::kLinear) {
     mode = GL_LINEAR;
-  } else if (ti == TextureInterpolation::Nearest) {
+  } else if (ti == TextureInterpolation::kNearest) {
     mode = GL_NEAREST;
 
   } else {

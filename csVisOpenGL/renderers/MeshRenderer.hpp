@@ -22,7 +22,7 @@ public:
 
 public:
   MeshRenderer();
-  virtual ~MeshRenderer();
+  ~MeshRenderer() override;
 
   void setCullFaceEnabled(bool set) { this->m_cull = set; }
 
@@ -42,8 +42,8 @@ public:
   void updateLight(int i);
 
 private:
-  virtual void initializeConcrete() override;
-  virtual void drawConcrete(const Camera &camera, const Eigen::Matrix4f &m) override;
+  void initializeConcrete() override;
+  void drawConcrete(const Camera &camera, const Eigen::Matrix4f &m) override;
 
   bool m_cull;
   std::vector<std::unique_ptr<Light>> m_lights;

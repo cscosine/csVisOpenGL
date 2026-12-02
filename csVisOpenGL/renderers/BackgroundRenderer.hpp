@@ -8,7 +8,7 @@ class BackgroundRenderer : public Renderer {
 private:
 public:
   BackgroundRenderer();
-  virtual ~BackgroundRenderer() {}
+  ~BackgroundRenderer() override {}
 
   void setColors(const Eigen::Vector4f &zenithColor, const Eigen::Vector4f &horizonColor,
                  const Eigen::Vector4f &nadirColor);
@@ -18,8 +18,8 @@ public:
   void setDefaultColors();
 
 private:
-  virtual void initializeConcrete() override;
-  virtual void drawConcrete(const Camera &camera, const Eigen::Matrix4f &m) override;
+  void initializeConcrete() override;
+  void drawConcrete(const Camera &camera, const Eigen::Matrix4f &m) override;
 };
 
 } // namespace csVisOpenGL

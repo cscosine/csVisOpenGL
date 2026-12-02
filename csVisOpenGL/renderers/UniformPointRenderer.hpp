@@ -6,7 +6,7 @@ namespace csVisOpenGL {
 class UniformPointRenderer : public Renderer {
 public:
   UniformPointRenderer();
-  virtual ~UniformPointRenderer();
+  ~UniformPointRenderer() override;
 
   void setPointSize(float pointSize) { this->m_pointSize = pointSize; }
   void setSmoothPoints(bool set) { this->m_smoothPoints = set; }
@@ -16,8 +16,8 @@ public:
   void setPoints(const Eigen::Matrix3Xf &positions);
 
 private:
-  virtual void initializeConcrete() override;
-  virtual void drawConcrete(const Camera &camera, const Eigen::Matrix4f &m) override;
+  void initializeConcrete() override;
+  void drawConcrete(const Camera &camera, const Eigen::Matrix4f &m) override;
 
   GLfloat m_pointSize;
   bool m_smoothPoints;

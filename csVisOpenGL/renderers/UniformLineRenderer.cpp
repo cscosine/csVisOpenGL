@@ -6,7 +6,7 @@
 
 namespace csVisOpenGL {
 
-UniformLineRenderer::UniformLineRenderer() : Renderer(ShaderFactory::ShaderNames::DiffuseUniform), m_lineWidth(1) {}
+UniformLineRenderer::UniformLineRenderer() : Renderer(ShaderFactory::ShaderNames::kDiffuseUniform), m_lineWidth(1) {}
 
 UniformLineRenderer::~UniformLineRenderer() {}
 

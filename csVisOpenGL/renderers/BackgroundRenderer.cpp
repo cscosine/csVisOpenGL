@@ -7,7 +7,7 @@
 
 namespace csVisOpenGL {
 
-BackgroundRenderer::BackgroundRenderer() : Renderer(ShaderFactory::ShaderNames::Background) {}
+BackgroundRenderer::BackgroundRenderer() : Renderer(ShaderFactory::ShaderNames::kBackground) {}
 
 void BackgroundRenderer::setDefaultColors() {
   setColors(Eigen::Vector3f(31 / 255.0f, 88 / 255.0f, 125 / 255.0f),
@@ -65,12 +65,12 @@ void BackgroundRenderer::drawConcrete(const Camera &camera, const Eigen::Matrix4
   Eigen::Matrix4f V = Eigen::Matrix4f::Identity();
   V.topLeftCorner<3, 3>() = camera.getView().topLeftCorner<3, 3>();
 
-  Eigen::Matrix<float, 4, 4, Eigen::RowMajor> PVinv = (P * V).inverse();
-  QMatrix4x4 PVinv_q(PVinv.data());
+  Eigen::Matrix<float, 4, 4, Eigen::RowMajor> inverseViewProjection = (P * V).inverse();
+  QMatrix4x4 inverseViewProjectionQt(inverseViewProjection.data());
 
   getShader().bind();
 
-  getShader().getProgram().setUniformValue("inv_vp", PVinv_q);
+  getShader().getProgram().setUniformValue("inv_vp", inverseViewProjectionQt);
   getQOpenGLExtraFunctions().glBindVertexArray(getVao().getVao());
   glDrawArrays(GL_TRIANGLE_FAN, 0, getVao().size());
   getQOpenGLExtraFunctions().glBindVertexArray(0);
