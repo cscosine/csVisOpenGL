@@ -48,7 +48,7 @@ TEST_CASE("ColorUtils: gradients from min to max, clamped", "[Colors]") {
 
   CHECK(isNear(ColorUtils::gradientBlueToGreen(2.0F, 2.0F, 4.0F), blue));
   CHECK(isNear(ColorUtils::gradientBlueToGreen(4.0F, 2.0F, 4.0F), green));
-  CHECK(isNear(ColorUtils::gradientBlueToGreen(-10.0F, 2.0F, 4.0F), blue));  // below min
+  CHECK(isNear(ColorUtils::gradientBlueToGreen(-10.0F, 2.0F, 4.0F), blue)); // below min
   CHECK(isNear(ColorUtils::gradientBlueToGreen(10.0F, 2.0F, 4.0F), green)); // above max
 
   // red to green through blue (hue 359 to 120), or directly (hue 0 to 119)
@@ -76,8 +76,10 @@ TEST_CASE("ColorUtils: gradients of many values, one column each", "[Colors]") {
   }
   CHECK(ColorUtils::gradientBlueToGreen(eigenValues, 0.0F, 1.0F).isApprox(fromVector));
   CHECK(ColorUtils::gradientBlueToGreen(eigenValuesFloat, 0.0F, 1.0F).isApprox(fromVector));
-  CHECK(ColorUtils::gradientRedToGreen(eigenValues, 0.0F, 1.0F).isApprox(ColorUtils::gradientRedToGreen(values, 0.0F, 1.0F)));
-  CHECK(ColorUtils::gradientGreenToRed(eigenValues, 0.0F, 1.0F).isApprox(ColorUtils::gradientGreenToRed(values, 0.0F, 1.0F)));
+  CHECK(ColorUtils::gradientRedToGreen(eigenValues, 0.0F, 1.0F)
+            .isApprox(ColorUtils::gradientRedToGreen(values, 0.0F, 1.0F)));
+  CHECK(ColorUtils::gradientGreenToRed(eigenValues, 0.0F, 1.0F)
+            .isApprox(ColorUtils::gradientGreenToRed(values, 0.0F, 1.0F)));
 }
 
 } // namespace csVisOpenGL

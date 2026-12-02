@@ -9,9 +9,9 @@ include(Catch)
 
 cs_target_sources(
   csVisOpenGLTest
-  PRIVATE TestCamera.cpp TestColors.cpp TestNonCopyable.cpp TestOrbitCameraController.cpp
+  PRIVATE TestCamera.cpp TestColors.cpp TestNonCopyable.cpp TestOrbitCameraController.cpp TestSignals.cpp main.cpp
 )
 
-cs_target_link_libraries(csVisOpenGLTest PRIVATE csVisOpenGL::csVisOpenGL Catch2::Catch2WithMain)
+cs_target_link_libraries(csVisOpenGLTest PRIVATE csVisOpenGL::csVisOpenGL Catch2::Catch2)
 
 catch_discover_tests(csVisOpenGLTest DISCOVERY_MODE "PRE_TEST")

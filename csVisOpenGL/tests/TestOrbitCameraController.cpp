@@ -137,10 +137,10 @@ TEST_CASE("OrbitCameraController: yaw, pitch, roll and rotation", "[OrbitCameraC
   test.controller.setYpr(Eigen::Vector3f(halfPi, 0.0F, 0.0F), false);
   CHECK(test.lastCamera.forward().isApprox(Eigen::Vector3f::UnitY(), kTolerance));
 
-  Eigen::Matrix3f const rotation = (Eigen::AngleAxisf(0.3F, Eigen::Vector3f::UnitZ()) *
-                                    Eigen::AngleAxisf(-0.2F, Eigen::Vector3f::UnitY()) *
-                                    Eigen::AngleAxisf(0.1F, Eigen::Vector3f::UnitX()))
-                                       .toRotationMatrix();
+  Eigen::Matrix3f const rotation =
+      (Eigen::AngleAxisf(0.3F, Eigen::Vector3f::UnitZ()) * Eigen::AngleAxisf(-0.2F, Eigen::Vector3f::UnitY()) *
+       Eigen::AngleAxisf(0.1F, Eigen::Vector3f::UnitX()))
+          .toRotationMatrix();
   test.controller.setRotation(rotation, false);
   CHECK(test.lastCamera.getPose().linear().isApprox(rotation, kTolerance));
   Eigen::Vector3f const ypr = test.controller.getYpr();
@@ -286,6 +286,122 @@ TEST_CASE("OrbitCameraController: the view size", "[OrbitCameraController]") {
   test.controller.setZNearFar(1.0F, 50.0F);
   Eigen::Vector4f const clip = test.lastCamera.getProjection() * Eigen::Vector4f(0.0F, 0.0F, -50.0F, 1.0F);
   CHECK_THAT(clip.z() / clip.w(), near(1.0F));
+}
+
+} // namespace csVisOpenGL
+
+namespace csVisOpenGL {
+
+TEST_CASE("OrbitCameraController: the speeds, smoothing and limits", "[OrbitCameraController]") {
+  ControllerUnderTest test;
+  test.controller.setRadius(10.0F, false);
+
+  SECTION("the limits") {
+    test.controller.setMinRadius(1.0F);
+    test.controller.setMaxRadius(2.0F);
+    test.controller.setScaleLimits(0.5F, 4.0F);
+    CHECK_THAT(test.controller.getMinRadius(), near(1.0F, 0.0F));
+    CHECK_THAT(test.controller.getMaxRadius(), near(2.0F, 0.0F));
+    CHECK_THAT(test.controller.getMinScale(), near(0.5F, 0.0F));
+    CHECK_THAT(test.controller.getMaxScale(), near(4.0F, 0.0F));
+    test.controller.setMinScale(0.25F);
+    test.controller.setMaxScale(8.0F);
+    CHECK_THAT(test.controller.getMinScale(), near(0.25F, 0.0F));
+    CHECK_THAT(test.controller.getMaxScale(), near(8.0F, 0.0F));
+    test.paint(kStepsToConverge);
+    CHECK_THAT(test.controller.getRadius(), near(2.0F)); // clamped to the maximum
+
+    test.controller.setTraslationLimits(Eigen::Vector3f(-1.0F, -2.0F, -3.0F), Eigen::Vector3f(1.0F, 2.0F, 3.0F));
+    CHECK(test.controller.getMinPos().isApprox(Eigen::Vector3f(-1.0F, -2.0F, -3.0F)));
+    CHECK(test.controller.getMaxPos().isApprox(Eigen::Vector3f(1.0F, 2.0F, 3.0F)));
+  }
+
+  SECTION("no smoothing: a change in one frame") {
+    test.controller.setSmoothing(1.0F);
+    test.controller.setRadius(20.0F, true);
+    test.paint();
+    CHECK_THAT(test.controller.getRadius(), near(20.0F));
+  }
+
+  SECTION("the smoothing of each movement") {
+    test.controller.setMoveSmoothing(1.0F);
+    test.controller.setZoomSmoothing(0.5F);
+    test.controller.setRotateSmoothing(1.0F);
+    test.controller.setPivotPosition(Eigen::Vector3f(1.0F, 0.0F, 0.0F), true);
+    test.controller.setRadius(20.0F, true);
+    test.controller.setYpr(Eigen::Vector3f(0.5F, 0.0F, 0.0F), true);
+    CHECK_THAT(test.controller.getYprDest().x(), near(0.5F, 0.0F));
+    test.paint();
+    CHECK(test.controller.getPivotPosition().isApprox(Eigen::Vector3f(1.0F, 0.0F, 0.0F), kTolerance));
+    CHECK_THAT(test.controller.getRadius(), near(15.0F)); // half way
+    CHECK_THAT(test.controller.getYpr().x(), near(0.5F));
+  }
+
+  SECTION("the speeds") {
+    test.controller.setRotateSpeed(0.01F);
+    test.drag(Qt::LeftButton, QPointF(10.0, 0.0));
+    test.paint(kStepsToConverge);
+    float const yaw = -10.0F * 0.01F;
+    CHECK(test.lastCamera.forward().isApprox(Eigen::Vector3f(std::cos(yaw), std::sin(yaw), 0.0F), kTolerance));
+
+    test.controller.setMouseMoveSpeed(0.002F);
+    test.controller.setMoveSpeedScale(2.0F);
+    Eigen::Vector3f const pivot = test.controller.getPivotPosition();
+    test.drag(Qt::RightButton, QPointF(0.0, 10.0));
+    test.paint(kStepsToConverge);
+    // a drag down (Qt's y grows downwards) moves the pivot up: 10 pixels * 0.002 * 2 * radius^0.75
+    CHECK_THAT(test.controller.getPivotPosition().z() - pivot.z(),
+               near(10.0F * 0.002F * 2.0F * std::pow(10.0F, 0.75F)));
+
+    test.controller.setZoomSpeed(0.01F);
+    test.controller.setZoomSpeedScale(0.5F);
+    CHECK(test.wheel(120));
+    test.paint(kStepsToConverge);
+    CHECK_THAT(test.controller.getRadius(), near(10.0F - (120.0F * 0.01F * 0.5F * std::sqrt(10.0F))));
+
+    test.controller.setKeyboardMoveSpeed(0.0F);
+    test.controller.setKeyboardSpeedBoost(2.0F);
+    Eigen::Vector3f const before = test.controller.getPivotPosition();
+    test.key(QEvent::KeyPress, Qt::Key_D);
+    test.key(QEvent::KeyPress, Qt::Key_Shift);
+    std::this_thread::sleep_for(std::chrono::milliseconds(5));
+    test.paint(kStepsToConverge);
+    CHECK(test.controller.getPivotPosition().isApprox(before, kTolerance)); // keyboard speed 0: no move
+  }
+
+  SECTION("the keyboard in orthographic: up and down change the scale") {
+    test.controller.setCameraOrthogonal();
+    test.controller.setScale(2.0F, false);
+    test.paint();
+    test.key(QEvent::KeyPress, Qt::Key_Down);
+    std::this_thread::sleep_for(std::chrono::milliseconds(5));
+    test.paint();
+    test.key(QEvent::KeyRelease, Qt::Key_Down);
+    test.paint(kStepsToConverge);
+    CHECK(test.lastCamera.getScale() > 2.0F);
+  }
+
+  SECTION("reset the destinations") {
+    test.controller.setRadius(20.0F, true);
+    test.controller.setScale(3.0F, true);
+    test.controller.setPivotPosition(Eigen::Vector3f(1.0F, 1.0F, 1.0F), true);
+    test.controller.resetDestinations();
+    test.paint(kStepsToConverge);
+    CHECK_THAT(test.controller.getRadius(), near(10.0F));
+    CHECK(test.controller.getPivotPosition().isZero(kTolerance));
+  }
+
+  SECTION("a double click and initializeGL change nothing but emit the camera") {
+    QMouseEvent doubleClick(QEvent::MouseButtonDblClick, QPointF(1.0, 1.0), QPointF(1.0, 1.0), Qt::LeftButton,
+                            Qt::LeftButton, Qt::NoModifier);
+    doubleClick.ignore();
+    test.controller.onMouseDoubleClick(doubleClick);
+    CHECK(doubleClick.isAccepted());
+    int const emitted = test.emitted;
+    test.controller.onInitializeGL();
+    CHECK(test.emitted == emitted + 1);
+    CHECK(cameraPosition(test).isApprox(Eigen::Vector3f(-10.0F, 0.0F, 0.0F), kTolerance));
+  }
 }
 
 } // namespace csVisOpenGL

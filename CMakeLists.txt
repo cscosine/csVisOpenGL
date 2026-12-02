@@ -14,9 +14,13 @@ cs_initialize_project(
   CXX_STANDARD 17
   # standard checks (the likely bugs as errors), strict when the library is revised
   DEFAULT_COMPILE_PROFILES cscmake_checks_standard
-  # the default configurations supported by this project; Paranoid (Debug with every standard library check) is
-  # csCMake's (no Coverage, Sanitize: no tests yet)
-  DEFAULT_CONFIG Debug Release Paranoid
+  # the default configurations supported by this project; Paranoid (Debug with every standard library check), Coverage
+  # and Sanitize (based on Paranoid) are csCMake's
+  DEFAULT_CONFIG Debug Release Paranoid Coverage Sanitize
+  # the minimum coverage: the tests run without an OpenGL context (the camera, the controllers, the signals, the
+  # colors); the renderers, the painters, Frame and the sample need one and are not run
+  COVERAGE_MINIMUM_LINES 25
+  COVERAGE_MINIMUM_BRANCHES 39
   DEFAULT_CONFIG_MAPPED RelWithDebInfo
   MAPPED_TO "RelWithDebInfo,Release,"
 )
