@@ -4,6 +4,7 @@ The changes of each csVisOpenGL release that matter to the code using it. csVisO
 
 ## v0.3.0 (not released yet)
 
+- **Changed, needs csCMake 1.4.0**: the preset layout `src`, csCMake beside csVisOpenGL in `<workspace>/src/csCMake`.
 - **Changed, breaking: the public names follow the cscosine C++ rules** (clang-tidy `readability-identifier-naming`).
   What to change in a project using csVisOpenGL:
   - the colours: `Color::red` → `Color::kRed` (every colour of `Color`, `ColorLight`, `ColorDark`), `Color::white` /
